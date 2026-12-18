@@ -113,10 +113,7 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
             <?php if ($isFinished): ?>
                 <p class="result" role="status" data-result><?= e($match->resultHeadline()) ?></p>
             <?php elseif (!$isWaiting): ?>
-                <p data-turn role="status"></p>
-                <div data-sound-enable hidden>
-                    <button type="button" data-enable-sound><?= $icon('sound') ?> Enable sound</button>
-                </div>
+                <p data-turn role="status" hidden></p>
             <?php endif; ?>
             <?php if ($role === Role::Spectator && !$isWaiting): ?>
                 <p>You are watching this challenge. Both seats are taken.</p>

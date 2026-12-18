@@ -4,12 +4,10 @@ import { watchInvalidMoves } from './invalid-action.js';
 import { STOP, followState } from './poll.js';
 import {
     armSounds,
-    onSoundUnlockChange,
     playSound,
     playSounds,
     preloadSounds,
     soundsForTransition,
-    tryUnlockSounds,
 } from './sounds.js';
 
 const PROMOTION_CHOICES = [
@@ -53,17 +51,6 @@ export function startBoard(game) {
     if (!replay) {
         armSounds();
         preloadSounds();
-
-        const enableSound = game.querySelector('[data-sound-enable]');
-
-        if (enableSound !== null) {
-            onSoundUnlockChange((ready) => {
-                enableSound.hidden = ready;
-            });
-            enableSound.querySelector('[data-enable-sound]')?.addEventListener('click', () => {
-                tryUnlockSounds();
-            });
-        }
     }
 
     const board = game.querySelector('[data-board]');
@@ -370,6 +357,7 @@ export function startBoard(game) {
         }
 
         if (turnLine) {
+            turnLine.hidden = false;
             turnLine.textContent = headline;
         }
     }
@@ -381,23 +369,10 @@ export function startBoard(game) {
             return;
         }
 
-        if (current.status === 'ready') {
-            turnLine.textContent = ownColor === 'white'
-                ? 'Your move — the game and the clocks start when you play it.'
-                : 'Waiting for white’s first move.';
-
-            return;
+        if (turnLine) {
+            turnLine.textContent = '';
+            turnLine.hidden = true;
         }
-
-        if (current.you.canMove) {
-            turnLine.textContent = current.check ? 'Your move — you are in check.' : '';
-
-            return;
-        }
-
-        turnLine.textContent = ownColor === null
-            ? `${current.turn === 'white' ? 'White' : 'Black'} to move.`
-            : '';
     }
 
     function drawActions(current) {
