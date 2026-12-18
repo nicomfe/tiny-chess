@@ -61,3 +61,12 @@ check(
         && str_contains($ready, 'data-resign') && str_contains($ready, 'data-mute') && str_contains($ready, 'Copy link'),
     'The creator sees the regular game panel once a friend joins',
 );
+preg_match('/<section class="play"[^>]*>(.*?)<\/section>/s', $ready, $play);
+check(
+    isset($play[1]) && str_contains($play[1], 'data-board')
+        && str_contains($play[1], 'data-ceremony')
+        && str_contains($play[1], 'data-ceremony-start')
+        && str_contains($play[1], 'data-ceremony-end')
+        && str_contains($play[1], 'data-ceremony-confetti'),
+    'The ready board keeps the ceremony hooks inside the board',
+);

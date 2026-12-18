@@ -49,6 +49,30 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
         <?php $clock($orientation->opposite()); ?>
         <section class="play" aria-label="Chessboard">
             <div class="board" data-board></div>
+            <div class="ceremony" data-ceremony hidden>
+                <div class="ceremony__splash" data-ceremony-start>
+                    <div class="splash__you">
+                        <span class="disc" data-ceremony-disc="you"></span>
+                        <strong data-ceremony-label="you"></strong>
+                    </div>
+                    <div class="splash__vs">
+                        <span class="splash__flash" aria-hidden="true"></span>
+                        vs
+                    </div>
+                    <div class="splash__friend">
+                        <span class="disc" data-ceremony-disc="friend"></span>
+                        <strong data-ceremony-label="friend"></strong>
+                    </div>
+                    <p class="splash__luck">Good luck</p>
+                </div>
+                <div class="ceremony__finale" data-ceremony-end>
+                    <div class="result-card" data-ceremony-card>
+                        <p class="result-card__title" data-ceremony-title></p>
+                        <p class="result-card__reason" data-ceremony-reason></p>
+                    </div>
+                </div>
+                <div class="confetti" data-ceremony-confetti aria-hidden="true"></div>
+            </div>
             <?php if ($ownColor !== null && $match->allowsMoves()): ?>
                 <div class="resign-confirm" data-resign-confirm hidden>
                     <button type="button" class="resign-confirm__backdrop" data-resign-confirm-dismiss

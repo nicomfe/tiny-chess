@@ -826,3 +826,230 @@ body.create-home-page .brand,
         padding-inline: 0.625rem;
     }
 }
+
+/* Board splash — start and end, covering only the board. */
+
+.ceremony {
+    position: absolute;
+    z-index: 4;
+    inset: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+.ceremony[hidden] {
+    display: none;
+}
+
+.ceremony[data-phase="start"] {
+    background: rgba(28, 27, 27, 0.78);
+}
+
+.ceremony[data-phase="end"] {
+    background: rgba(28, 27, 27, 0.46);
+}
+
+.ceremony__splash,
+.ceremony__finale {
+    display: none;
+    width: 100%;
+    height: 100%;
+}
+
+.ceremony[data-phase="start"] .ceremony__splash {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: 0.35rem 0.75rem;
+    color: white;
+    text-align: center;
+}
+
+.ceremony[data-phase="end"] .ceremony__finale {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ceremony .splash__you,
+.ceremony .splash__friend {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+}
+
+.ceremony .disc {
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.ceremony .disc--white {
+    background: #faf7f2;
+}
+
+.ceremony .disc--black {
+    background: #1c1b1b;
+    box-shadow: inset 0 0 0 2px #faf7f2;
+}
+
+.ceremony .splash__vs {
+    position: relative;
+    font-family: Outfit, Geist, sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.ceremony .splash__flash {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+}
+
+.ceremony .splash__luck {
+    grid-column: 1 / -1;
+    margin: 0.45rem 0 0;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.ceremony .result-card {
+    width: min(15.5rem, 88%);
+    padding: 1.2rem 1rem 1.05rem;
+    background: white;
+    color: #1c1b1b;
+    border: 2px solid #1c1b1b;
+    border-radius: 1rem;
+    box-shadow: 4px 4px #1c1b1b;
+    text-align: center;
+}
+
+.ceremony .result-card__title {
+    margin: 0;
+    font-family: Outfit, Geist, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    font-size: clamp(1.8rem, 8cqw, 2.6rem);
+}
+
+.ceremony .result-card__reason {
+    margin: 0.4rem 0 0;
+    color: #464742;
+    font-weight: 600;
+}
+
+.ceremony[data-outcome="win"] .result-card__title {
+    color: #1f7a34;
+}
+
+.ceremony[data-outcome="loss"] .result-card__title {
+    color: #8d2f2a;
+}
+
+.ceremony .confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ceremony .confetti i {
+    position: absolute;
+    top: -16px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ceremony[data-phase="start"] {
+        animation: ceremony-splash 1500ms linear forwards;
+    }
+
+    .ceremony[data-phase="start"] .splash__you {
+        animation: ceremony-plate-you 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .ceremony[data-phase="start"] .splash__friend {
+        animation: ceremony-plate-friend 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .ceremony[data-phase="start"] .splash__vs {
+        animation: ceremony-vs-pop 420ms 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .ceremony[data-phase="start"] .splash__flash {
+        animation: ceremony-meet-flash 700ms 460ms ease-out both;
+    }
+
+    .ceremony[data-phase="start"] .splash__luck {
+        animation: ceremony-luck-in 380ms 520ms ease both;
+    }
+
+    .ceremony[data-phase="end"] .result-card {
+        animation: ceremony-card-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .ceremony[data-outcome="win"][data-phase="end"] .confetti i {
+        animation: ceremony-confetti 1700ms ease-in forwards;
+    }
+}
+
+@keyframes ceremony-splash {
+    0%, 74% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes ceremony-plate-you {
+    from { opacity: 0; transform: translateX(-75%); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ceremony-plate-friend {
+    from { opacity: 0; transform: translateX(75%); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ceremony-vs-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ceremony-meet-flash {
+    0% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(18); }
+}
+
+@keyframes ceremony-luck-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ceremony-card-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.86); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ceremony-confetti {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+    100% { opacity: 1; transform: translate3d(var(--drift), var(--drop), 0) rotate(var(--spin)); }
+}

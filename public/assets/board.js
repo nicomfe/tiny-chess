@@ -1,4 +1,5 @@
 import { Chessground } from './vendor/chessground.min.js';
+import { playEndCeremony, playStartCeremony } from './ceremony.js';
 import { watchInvalidMoves } from './invalid-action.js';
 import { STOP, followState } from './poll.js';
 import {
@@ -231,11 +232,15 @@ export function startBoard(game) {
         const heard = replay || muted
             ? Promise.resolve()
             : playSounds(soundsForTransition(previous, payload));
+        const ceremony = payload.status === 'finished'
+            ? playEndCeremony(game, payload)
+            : Promise.resolve();
 
         if (payload.status === 'finished' && !replay && !leaving) {
-            // The reload paints the finished page and would cut the cue off.
+            // The reload paints the finished page. Wait for the end cue and
+            // the board ceremony together so neither is cut off.
             leaving = true;
-            heard.finally(() => {
+            Promise.all([heard, ceremony]).finally(() => {
                 window.location.reload();
             });
         }
@@ -507,6 +512,8 @@ export function startBoard(game) {
 
         return `/api/matches/${matchId}?${params}`;
     }
+
+    playStartCeremony(game);
 
     // Polling starts straight away, so a player whose turn it is does not have
     // to wait a second before their pieces will move.
