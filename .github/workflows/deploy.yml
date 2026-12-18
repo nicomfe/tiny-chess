@@ -20,21 +20,52 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
-          node-version: 20.19
-          cache: yarn
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
 
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
+      - name: Write production env
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          DB_HOST: ${{ vars.DB_HOST }}
+          DB_PORT: ${{ vars.DB_PORT }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          umask 077
+          missing=0
+          for key in APP_SECRET APP_BASE_URL DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD; do
+            if [ -z "${!key}" ]; then
+              echo "Missing production setting: ${key}" >&2
+              missing=1
+            fi
+          done
+          if [ "${missing}" -ne 0 ]; then
+            exit 1
+          fi
+          {
+            printf 'APP_SECRET=%s\n' "${APP_SECRET}"
+            printf 'APP_BASE_URL=%s\n' "${APP_BASE_URL}"
+            printf 'DB_HOST=%s\n' "${DB_HOST}"
+            printf 'DB_PORT=%s\n' "${DB_PORT}"
+            printf 'DB_NAME=%s\n' "${DB_NAME}"
+            printf 'DB_USER=%s\n' "${DB_USER}"
+            printf 'DB_PASSWORD=%s\n' "${DB_PASSWORD}"
+          } > .env.production
 
       - name: Build
-        run: yarn build
+        run: ./scripts/build-prod.sh
 
       - name: Deploy to server by FTP
-        env:
-          FTP_USERNAME: ${{ vars.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_HOST: ${{ vars.FTP_HOST }}
-        run: node scripts/deploy.js
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ vars.FTP_HOST }}
+          username: ${{ vars.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
