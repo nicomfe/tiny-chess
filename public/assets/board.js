@@ -1,5 +1,6 @@
 import { Chessground } from './vendor/chessground.min.js';
 import { STOP, followState } from './poll.js';
+import { armSounds, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
 
 const PROMOTION_CHOICES = [
     { piece: 'q', label: 'Queen' },
@@ -34,6 +35,12 @@ export function startBoard(game) {
     let state = null;
     let pliesDrawn = -1;
     let drawEventsDrawn = 0;
+    let leaving = false;
+
+    if (!replay) {
+        armSounds();
+        preloadSounds();
+    }
 
     const ground = Chessground(game.querySelector('[data-board]'), {
         fen: game.dataset.fen,
@@ -138,14 +145,15 @@ export function startBoard(game) {
 
         // Polls arrive every second whether or not anything happened, and
         // touching the board is not free while a player has a piece in hand.
-        const changed = state === null
-            || state.fen !== payload.fen
-            || state.moveCount !== payload.moveCount
-            || state.status !== payload.status
-            || state.you.canMove !== payload.you.canMove
-            || state.drawOffer?.by !== payload.drawOffer?.by
-            || (state.drawEventCount ?? 0) !== (payload.drawEventCount ?? 0)
-            || clocksChanged(state?.clocks, payload.clocks);
+        const previous = state;
+        const changed = previous === null
+            || previous.fen !== payload.fen
+            || previous.moveCount !== payload.moveCount
+            || previous.status !== payload.status
+            || previous.you.canMove !== payload.you.canMove
+            || previous.drawOffer?.by !== payload.drawOffer?.by
+            || (previous.drawEventCount ?? 0) !== (payload.drawEventCount ?? 0)
+            || clocksChanged(previous?.clocks, payload.clocks);
 
         state = payload;
         pliesDrawn = payload.moveCount;
@@ -166,8 +174,14 @@ export function startBoard(game) {
             drawMoveList();
         }
 
-        if (payload.status === 'finished' && !replay) {
-            window.location.reload();
+        const heard = replay ? Promise.resolve() : playSounds(soundsForTransition(previous, payload));
+
+        if (payload.status === 'finished' && !replay && !leaving) {
+            // The reload paints the finished page and would cut the cue off.
+            leaving = true;
+            heard.finally(() => {
+                window.location.reload();
+            });
         }
     }
 
