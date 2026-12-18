@@ -66,16 +66,22 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
         </section>
         <?php $clock($orientation); ?>
         <aside class="game__panel" aria-label="Game actions">
-            <header>
-                <h1>Actions</h1>
-                <span><?= $isWaiting ? 'Waiting for the opponent' : ($isFinished ? 'Game over' : 'In progress') ?></span>
-            </header>
+            <?php if ($isWaiting): ?>
+                <h1>Waiting for friend</h1>
+            <?php else: ?>
+                <header>
+                    <h1>Actions</h1>
+                    <span><?= $isFinished ? 'Game over' : 'In progress' ?></span>
+                </header>
+            <?php endif; ?>
             <?php if ($ownColor !== null && !$isFinished): ?>
                 <div class="invite">
                     <button type="button" data-copy>
                         <?= $icon('link') ?>
                         <span data-copy-label aria-live="polite">Copy link</span>
-                        <span class="invite__url"><?= e(preg_replace('#^https?://#', '', $playUrl)) ?></span>
+                        <?php if (!$isWaiting): ?>
+                            <span class="invite__url"><?= e(preg_replace('#^https?://#', '', $playUrl)) ?></span>
+                        <?php endif; ?>
                     </button>
                     <input readonly hidden value="<?= e($playUrl) ?>" aria-label="Link to share with your friend">
                 </div>
@@ -91,9 +97,11 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
             <?php if ($role === Role::Spectator && !$isWaiting): ?>
                 <p>You are watching this challenge. Both seats are taken.</p>
             <?php endif; ?>
-            <p class="move-error" data-move-error role="alert" hidden></p>
-            <ol class="moves" data-move-list></ol>
-            <?php if ($ownColor !== null && !$isFinished): ?>
+            <?php if (!$isWaiting): ?>
+                <p class="move-error" data-move-error role="alert" hidden></p>
+                <ol class="moves" data-move-list></ol>
+            <?php endif; ?>
+            <?php if ($ownColor !== null && $match->allowsMoves()): ?>
                 <div class="actions" data-actions>
                     <p data-draw-pending hidden role="status">Draw offered — waiting for your opponent.</p>
                     <div data-draw-incoming hidden role="region" aria-label="Draw offer">
@@ -101,8 +109,8 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                         <button type="button" data-accept-draw>Accept</button>
                         <button type="button" data-decline-draw>Decline</button>
                     </div>
-                    <button type="button" data-offer-draw<?= $isWaiting ? ' disabled' : '' ?>><?= $icon('draw') ?> Propose draw</button>
-                    <button type="button" class="actions__resign" data-resign<?= $isWaiting ? ' disabled' : '' ?>><?= $icon('flag') ?> Resign</button>
+                    <button type="button" data-offer-draw><?= $icon('draw') ?> Propose draw</button>
+                    <button type="button" class="actions__resign" data-resign><?= $icon('flag') ?> Resign</button>
                 </div>
             <?php endif; ?>
         </aside>

@@ -315,6 +315,22 @@ body.game-page main {
     gap: 1rem;
 }
 
+.game[data-status="waiting"] .game__panel,
+.game[data-status="waiting"] [data-copy] {
+    justify-content: center;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game[data-status="waiting"] .game__panel h1 {
+        animation: waiting-blink 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes waiting-blink {
+    50% { opacity: 0.45; }
+}
+
 .game__panel header {
     padding-bottom: 0.25rem;
     border-bottom: 1px solid var(--panel-accent);

@@ -40,8 +40,24 @@ check(
         && str_contains($waiting, 'data-board') && substr_count($waiting, '05:00') === 2,
     'The creator sees the initial board, players and idle clocks before a friend joins',
 );
+preg_match('/<aside\b[^>]*>(.*?)<\/aside>/s', $waiting, $panel);
 check(
-    str_contains($waiting, 'Copy link') && str_contains($waiting, $playUrl)
-        && !str_contains($waiting, 'token=') && substr_count($waiting, 'disabled') === 2,
-    'Only the public link is shareable while draw and resignation are unavailable',
+    preg_replace('/\s+/', ' ', trim(strip_tags($panel[1]))) === 'Waiting for friend Copy link'
+        && substr_count($panel[1], '<button') === 1 && str_contains($panel[1], 'data-copy')
+        && str_contains($panel[1], 'value="' . $playUrl . '"') && !str_contains($waiting, 'token=')
+        && !str_contains($panel[1], 'data-move-list'),
+    'The waiting panel shows only the friend status above a button to copy the public link',
+);
+
+$ready = $view->render('game', [
+    'bodyClass' => 'game-page',
+    'match' => $match->withJoiner('joiner-hash'),
+    'role' => Role::Creator,
+    'playUrl' => $playUrl,
+]);
+check(
+    !str_contains($ready, 'Waiting for friend') && str_contains($ready, 'In progress')
+        && str_contains($ready, 'data-move-list') && str_contains($ready, 'data-offer-draw')
+        && str_contains($ready, 'data-resign') && str_contains($ready, 'Copy link'),
+    'The creator sees the regular game panel once a friend joins',
 );

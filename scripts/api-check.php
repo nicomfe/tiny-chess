@@ -496,7 +496,7 @@ $game = create_challenge($baseUrl);
 
 $creatorWaiting = request('GET', $game['creatorUrl']);
 check('the creator page says it is waiting', page_attribute($creatorWaiting['body'], 'status') === 'waiting');
-check('the creator is told an opponent is missing', stripos($creatorWaiting['body'], 'waiting for the opponent') !== false);
+check('the creator is waiting for a friend', str_contains($creatorWaiting['body'], 'Waiting for friend'));
 check('the creator link does not claim the joiner seat', set_cookie_header($creatorWaiting['headers'], 'joiner') === null);
 check(
     'the match stays waiting until someone joins',
@@ -531,7 +531,7 @@ check('clocks stay idle at the full bank while ready', clocks_are_idle_at_full($
 
 $creatorAfterJoin = request('GET', $game['creatorUrl']);
 check('the creator page turns ready', page_attribute($creatorAfterJoin['body'], 'status') === 'ready');
-check('the creator is no longer told to wait', stripos($creatorAfterJoin['body'], 'waiting for the opponent') === false);
+check('the creator is no longer told to wait', !str_contains($creatorAfterJoin['body'], 'Waiting for friend'));
 
 $revisit = request('GET', $game['playUrl'], null, null, $joinerCookie);
 check('a revisit with the cookie is still the joiner', page_attribute($revisit['body'], 'role') === 'joiner');
