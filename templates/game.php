@@ -70,7 +70,7 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                 <h1>Waiting for friend</h1>
             <?php else: ?>
                 <header>
-                    <h1>Actions</h1>
+                    <h1>TinyChess</h1>
                     <span><?= $isFinished ? 'Game over' : 'In progress' ?></span>
                 </header>
             <?php endif; ?>
@@ -111,6 +111,11 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                     </div>
                     <button type="button" data-offer-draw><?= $icon('draw') ?> Propose draw</button>
                     <button type="button" class="actions__resign" data-resign><?= $icon('flag') ?> Resign</button>
+                    <button type="button" data-mute aria-pressed="false">
+                        <?= $icon('sound') . $icon('muted') ?>
+                        <span>Mute</span>
+                        <span>Unmute</span>
+                    </button>
                 </div>
             <?php endif; ?>
         </aside>

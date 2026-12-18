@@ -58,6 +58,6 @@ $ready = $view->render('game', [
 check(
     !str_contains($ready, 'Waiting for friend') && str_contains($ready, 'In progress')
         && str_contains($ready, 'data-move-list') && str_contains($ready, 'data-offer-draw')
-        && str_contains($ready, 'data-resign') && str_contains($ready, 'Copy link'),
+        && str_contains($ready, 'data-resign') && str_contains($ready, 'data-mute') && str_contains($ready, 'Copy link'),
     'The creator sees the regular game panel once a friend joins',
 );

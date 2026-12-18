@@ -45,6 +45,9 @@ export function startBoard(game) {
     let pliesDrawn = -1;
     let drawEventsDrawn = 0;
     let leaving = false;
+    let muted = false;
+
+    const muteButton = game.querySelector('[data-mute]');
 
     if (!replay) {
         armSounds();
@@ -78,7 +81,16 @@ export function startBoard(game) {
             events: { after: onPieceDropped },
         },
     });
-    watchInvalidMoves(board, ground, () => playSound('invalid'));
+    watchInvalidMoves(board, ground, () => {
+        if (!muted) {
+            playSound('invalid');
+        }
+    });
+
+    muteButton?.addEventListener('click', () => {
+        muted = !muted;
+        muteButton.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    });
 
     function onPieceDropped(from, to) {
         if (!needsPromotion(to)) {
@@ -131,7 +143,9 @@ export function startBoard(game) {
         if (!ground.state.viewOnly && sent?.moveCount === state?.moveCount
             && sent?.drawEventCount === state?.drawEventCount
             && [403, 409, 422].includes(response.status)) {
-            playSound('invalid');
+            if (!muted) {
+                playSound('invalid');
+            }
         }
     }
 
@@ -214,7 +228,9 @@ export function startBoard(game) {
             drawMoveList();
         }
 
-        const heard = replay ? Promise.resolve() : playSounds(soundsForTransition(previous, payload));
+        const heard = replay || muted
+            ? Promise.resolve()
+            : playSounds(soundsForTransition(previous, payload));
 
         if (payload.status === 'finished' && !replay && !leaving) {
             // The reload paints the finished page and would cut the cue off.
@@ -369,14 +385,14 @@ export function startBoard(game) {
         }
 
         if (current.you.canMove) {
-            turnLine.textContent = current.check ? 'Your move — you are in check.' : 'Your move.';
+            turnLine.textContent = current.check ? 'Your move — you are in check.' : '';
 
             return;
         }
 
         turnLine.textContent = ownColor === null
             ? `${current.turn === 'white' ? 'White' : 'Black'} to move.`
-            : 'Waiting for your opponent.';
+            : '';
     }
 
     function drawActions(current) {
@@ -396,6 +412,9 @@ export function startBoard(game) {
 
         actions.hidden = !inPlay;
         game.querySelector('[data-resign]').hidden = !inPlay;
+        if (muteButton !== null) {
+            muteButton.hidden = !inPlay;
+        }
 
         if (offerButton !== null) {
             offerButton.hidden = !inPlay || theyOffered;

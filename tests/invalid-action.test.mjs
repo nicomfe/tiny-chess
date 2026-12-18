@@ -184,6 +184,15 @@ for (const start of [startBoard, startTrain]) {
     });
 }
 
+test('multiplayer mute silences local and pending rejections', async t => {
+    const board = await openBoard(t, startBoard, () => Response.json({ error: 'illegal_move' }, { status: 422 }));
+    board.click('mute');
+    board.move('e2', 'e5');
+    board.move('e2', 'e4');
+    await setImmediate();
+    assert.deepEqual(heard, []);
+});
+
 test('training mute and reset silence local and pending rejections', async t => {
     const board = await openBoard(t, startTrain, () => Response.json({ error: 'illegal_move' }, { status: 422 }));
     board.click('mute');
