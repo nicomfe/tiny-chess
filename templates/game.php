@@ -19,9 +19,9 @@ $minutes = $match->timeControl->minutes();
 $ownColor = $match->colorFor($role);
 $orientation = $ownColor ?? Color::White;
 $clock = static function (Color $color) use ($ownColor, $match): void {
-    $label = ucfirst($color->value);
+    $label = "";
     if ($ownColor !== null) {
-        $label = ($color === $ownColor ? 'You' : 'Friend') . " ($label)";
+        $label = ($color === $ownColor ? 'You' : 'Friend');
     }
     $remaining = $color === Color::White ? $match->whiteRemainingMs : $match->blackRemainingMs;
     $seconds = $remaining === null ? $match->timeControl->value : (int) ceil($remaining / 1000);

@@ -36,7 +36,7 @@ $waiting = $view->render('game', [
 ]);
 check(
     str_contains($waiting, 'Friend · 5m') && str_contains($waiting, 'href="/entrenar"')
-        && str_contains($waiting, 'Friend (Black)') && str_contains($waiting, 'You (White)')
+        && str_contains($waiting, 'Friend') && str_contains($waiting, 'You')
         && str_contains($waiting, 'data-board') && substr_count($waiting, '05:00') === 2,
     'The creator sees the initial board, players and idle clocks before a friend joins',
 );
