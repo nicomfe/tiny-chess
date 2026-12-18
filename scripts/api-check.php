@@ -1070,7 +1070,7 @@ check('a spectator is given no resign or draw controls', !str_contains($spectato
 
 check('the board library is served', request('GET', $baseUrl . '/assets/vendor/chessground.min.js')['status'] === 200);
 check('the board stylesheet is served', request('GET', $baseUrl . '/assets/vendor/chessground.css')['status'] === 200);
-foreach (['end', 'move', 'castle', 'check'] as $sound) {
+foreach (['end', 'move', 'castle', 'check', 'invalid'] as $sound) {
     check("the {$sound} sound is served", request('GET', $baseUrl . "/assets/sounds/{$sound}.ogg")['status'] === 200);
 }
 

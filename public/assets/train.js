@@ -1,5 +1,6 @@
 import { Chessground } from './vendor/chessground.min.js';
-import { armSounds, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
+import { watchInvalidMoves } from './invalid-action.js';
+import { armSounds, playSound, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
 
 const PROMOTION_CHOICES = [
     { piece: 'q', label: 'Queen' },
@@ -50,6 +51,13 @@ export function startTrain(root) {
             events: { after: onPieceDropped },
         },
     });
+    watchInvalidMoves(boardElement, ground, signalInvalid);
+
+    function signalInvalid() {
+        if (!muted) {
+            playSound('invalid');
+        }
+    }
 
     draw();
     bindPanel(root);
@@ -129,6 +137,9 @@ export function startTrain(root) {
             }
 
             if (!response.ok) {
+                if (response.status === 422) {
+                    signalInvalid();
+                }
                 showError(payload.message ?? 'That move was not accepted.');
                 draw();
                 return;

@@ -1,6 +1,7 @@
 import { Chessground } from './vendor/chessground.min.js';
+import { watchInvalidMoves } from './invalid-action.js';
 import { STOP, followState } from './poll.js';
-import { armSounds, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
+import { armSounds, playSound, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
 
 const PROMOTION_CHOICES = [
     { piece: 'q', label: 'Queen' },
@@ -42,7 +43,8 @@ export function startBoard(game) {
         preloadSounds();
     }
 
-    const ground = Chessground(game.querySelector('[data-board]'), {
+    const board = game.querySelector('[data-board]');
+    const ground = Chessground(board, {
         fen: game.dataset.fen,
         orientation: game.dataset.orientation,
         viewOnly: replay || ownColor === null,
@@ -57,6 +59,7 @@ export function startBoard(game) {
             events: { after: onPieceDropped },
         },
     });
+    watchInvalidMoves(board, ground, () => playSound('invalid'));
 
     function onPieceDropped(from, to) {
         if (!needsPromotion(to)) {
@@ -103,7 +106,18 @@ export function startBoard(game) {
         game.querySelector('.play').prepend(picker);
     }
 
+    function signalRejection(response, sent) {
+        // An unchanged poll replaces the state object too. Compare the actual
+        // position and draw history before sounding a delayed rejection.
+        if (!ground.state.viewOnly && sent?.moveCount === state?.moveCount
+            && sent?.drawEventCount === state?.drawEventCount
+            && [403, 409, 422].includes(response.status)) {
+            playSound('invalid');
+        }
+    }
+
     async function submit(uci) {
+        const sent = state;
         try {
             const response = await fetch(`/api/matches/${matchId}/moves${credentials}`, {
                 method: 'POST',
@@ -113,6 +127,7 @@ export function startBoard(game) {
             const payload = await response.json();
 
             if (!response.ok) {
+                signalRejection(response, sent);
                 showError(payload.message ?? 'That move was not accepted.');
                 // The board is already showing the move it let the player make,
                 // so put the server's position back.
@@ -382,6 +397,7 @@ export function startBoard(game) {
     }
 
     async function postAction(path, body) {
+        const sent = state;
         try {
             const response = await fetch(`/api/matches/${matchId}${path}${credentials}`, {
                 method: 'POST',
@@ -391,6 +407,7 @@ export function startBoard(game) {
             const payload = await response.json();
 
             if (!response.ok) {
+                signalRejection(response, sent);
                 showError(payload.message ?? 'That action was not accepted.');
                 return;
             }

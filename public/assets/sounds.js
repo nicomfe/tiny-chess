@@ -4,6 +4,7 @@ const SOURCES = {
     capture: '/assets/sounds/capture.ogg',
     castle: '/assets/sounds/castle.ogg',
     check: '/assets/sounds/check.ogg',
+    invalid: '/assets/sounds/invalid.ogg',
 };
 
 // The finished page reloads. Waiting longer than this would trap a player
