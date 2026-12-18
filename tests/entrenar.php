@@ -192,5 +192,12 @@ check(
         && str_contains($create, 'name="minutes" value="10"'),
     'friend mode also offers Friend, Random and ten minutes',
 );
+check(
+    preg_match(
+        '/<footer class="site-footer">\s*Built by <a href="https:\/\/nicofetter\.com">@nicofetter<\/a>\s*<\/footer>/',
+        $create,
+    ) === 1,
+    'pages credit the builder',
+);
 
 exit($failed === 0 ? 0 : 1);

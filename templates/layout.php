@@ -22,6 +22,9 @@
         <a class="brand" href="/">Tiny Chess</a>
         <?= $content ?>
     </main>
+    <footer class="site-footer">
+        Built by <a href="https://nicofetter.com">@nicofetter</a>
+    </footer>
     <script src="/assets/app.js" type="module"></script>
 </body>
 </html>
