@@ -193,7 +193,8 @@ body.game-page .brand {
     opacity: 0.85;
 }
 
-body.game-page .game {
+body.game-page .game,
+body.game-page .train {
     flex: 1;
     min-height: 0;
     width: 100%;
@@ -286,6 +287,11 @@ body.game-page .game__panel {
 
 .game__panel .actions__buttons {
     justify-content: flex-start;
+}
+
+.train .actions__buttons {
+    flex-direction: column;
+    align-items: stretch;
 }
 
 .game__panel-toggle {
@@ -826,6 +832,14 @@ body.create-home-page .brand {
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text);
+}
+
+.create-home__practice {
+    margin: -0.35rem 0 1.5rem;
+}
+
+.create-home__practice a {
+    font-weight: 600;
 }
 
 .create-home__submit-wrap {

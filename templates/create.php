@@ -12,6 +12,7 @@ $white ??= 'creator';
         <div class="share-wait__column">
             <h1 class="share-wait__title">Challenge someone to chess</h1>
             <p class="share-wait__lead">No account needed</p>
+            <p class="create-home__practice"><a href="/entrenar">Entrenar</a></p>
 
             <?php if ($error !== null): ?>
                 <p class="error create-home__error" role="alert"><?= e($error) ?></p>

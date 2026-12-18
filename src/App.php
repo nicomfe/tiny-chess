@@ -19,6 +19,7 @@ use Chess\Http\MethodNotAllowed;
 use Chess\Http\Request;
 use Chess\Http\Response;
 use Chess\Http\Router;
+use Chess\Http\TrainController;
 use Chess\Security\Tokens;
 use Chess\View\View;
 
@@ -50,8 +51,11 @@ final class App
 
         $challengeController = new ChallengeController($challenges, $matchClock, $linkFactory, $view);
         $matchController = new MatchController($challenges, $seating, $moves, $resignations, $draws, $matchClock, $linkFactory, $view);
+        $trainController = new TrainController($view);
         $router = new Router();
         $router->add('GET', '/', $challengeController->showCreateForm(...));
+        $router->add('GET', '/entrenar', $trainController->show(...));
+        $router->add('POST', '/api/entrenar/moves', $trainController->move(...));
         $router->add('POST', '/challenges', $challengeController->create(...));
         $router->add('POST', '/api/challenges', $challengeController->createViaApi(...));
         $router->add('GET', '/game/{matchId}', $matchController->show(...));

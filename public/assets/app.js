@@ -1,5 +1,6 @@
 import { startBackdropBoard, startBoard } from './board.js';
 import { STOP, followState } from './poll.js';
+import { startTrain } from './train.js';
 
 async function copyPlayUrlFromContext(button) {
     const root = button.closest('[data-share-cta]') ?? button.parentElement;
@@ -116,6 +117,11 @@ if (shareWaitGame) {
 const playableGame = document.querySelector('.game:not(.game--share-waiting) [data-board]')?.closest('.game');
 if (playableGame) {
     startBoard(playableGame);
+}
+
+const trainRoot = document.querySelector('[data-train]');
+if (trainRoot) {
+    startTrain(trainRoot);
 }
 
 const gameShell = document.querySelector('[data-game-shell]');
