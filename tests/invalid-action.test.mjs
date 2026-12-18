@@ -99,6 +99,8 @@ async function openBoard(t, start, post, dataset = {}) {
         '[data-train-state]': { textContent: JSON.stringify({ fen, sideToMove: 'white', legalDestinations: dests }) },
         '[data-mute]': new Element('button'),
         '[data-reset]': new Element('button'),
+        '[data-actions]': new Element('div'),
+        '[data-resign]': new Element('button'),
         '[data-offer-draw]': new Element('button'),
     };
     const position = {
@@ -123,6 +125,7 @@ async function openBoard(t, start, post, dataset = {}) {
     return {
         position,
         click: key => controls[`[data-${key}]`].fire('click'),
+        offerButton: controls['[data-offer-draw]'],
         move(from, to = from) {
             surface.fire('mousedown', { ...point(from), buttons: 1 });
             surface.fire('mouseup', point(to));
@@ -204,6 +207,28 @@ test('training mute and reset silence local and pending rejections', async t => 
     board.click('reset');
     await setImmediate();
     assert.deepEqual(heard, []);
+});
+
+test('propose draw stays disabled while an offer is unanswered', async t => {
+    const board = await openBoard(t, startBoard);
+    assert.equal(board.offerButton.disabled, false);
+
+    board.position.drawOffer = { by: 'white' };
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, true);
+    assert.equal(board.offerButton.hidden, false);
+
+    board.position.drawOffer = { by: 'black' };
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, true);
+    assert.equal(board.offerButton.hidden, false);
+
+    board.position.drawOffer = null;
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, false);
 });
 
 test('a draw rejection sounds once, but network failures are silent', async t => {

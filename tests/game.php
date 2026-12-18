@@ -58,7 +58,8 @@ $ready = $view->render('game', [
 check(
     !str_contains($ready, 'Waiting for friend') && str_contains($ready, 'In progress')
         && str_contains($ready, 'data-move-list') && str_contains($ready, 'data-offer-draw')
-        && str_contains($ready, 'data-resign') && str_contains($ready, 'data-mute') && str_contains($ready, 'Copy link'),
+        && str_contains($ready, 'data-resign') && str_contains($ready, 'data-mute') && str_contains($ready, 'Copy link')
+        && preg_match('/<div class="draw-offer__choices">\s*<button type="button" data-accept-draw><svg[^>]*>.*<\/svg> Accept<\/button>\s*<button type="button" data-decline-draw><svg[^>]*>.*<\/svg> Decline<\/button>/s', $ready) === 1,
     'The creator sees the regular game panel once a friend joins',
 );
 preg_match('/<section class="play"[^>]*>(.*?)<\/section>/s', $ready, $play);

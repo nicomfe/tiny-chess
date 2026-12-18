@@ -127,8 +127,10 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                     <p data-draw-pending hidden role="status">Draw offered — waiting for your opponent.</p>
                     <div data-draw-incoming hidden role="region" aria-label="Draw offer">
                         <p>Draw offered</p>
-                        <button type="button" data-accept-draw>Accept</button>
-                        <button type="button" data-decline-draw>Decline</button>
+                        <div class="draw-offer__choices">
+                            <button type="button" data-accept-draw><?= $icon('check') ?> Accept</button>
+                            <button type="button" data-decline-draw><?= $icon('x') ?> Decline</button>
+                        </div>
                     </div>
                     <button type="button" data-offer-draw><?= $icon('draw') ?> Propose draw</button>
                     <button type="button" class="actions__resign" data-resign><?= $icon('flag') ?> Resign</button>

@@ -397,8 +397,8 @@ export function startBoard(game) {
         }
 
         if (offerButton !== null) {
-            offerButton.hidden = !inPlay || theyOffered;
-            offerButton.disabled = youOffered;
+            offerButton.hidden = !inPlay;
+            offerButton.disabled = offerBy !== null;
         }
 
         if (pendingNotice !== null) {

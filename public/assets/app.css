@@ -446,6 +446,27 @@ body.game-page main {
     margin-top: auto;
 }
 
+.draw-offer__choices {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.draw-offer__choices button {
+    flex: 1 1 0;
+    width: auto;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 0.65rem;
+}
+
+.game__panel [data-decline-draw] {
+    color: var(--danger);
+}
+
+.game__panel [data-decline-draw]:enabled:hover {
+    background: #ffdad6;
+}
+
 .train .actions {
     margin-bottom: auto;
 }
