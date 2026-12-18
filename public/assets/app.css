@@ -420,6 +420,16 @@ body.game-page .game__panel {
     margin: 0 0 1rem;
 }
 
+.sound-enable {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.sound-enable button {
+    margin-top: 0.5rem;
+}
+
 .actions__buttons {
     display: flex;
     flex-wrap: wrap;

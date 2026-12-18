@@ -1,7 +1,15 @@
 import { Chessground } from './vendor/chessground.min.js';
 import { watchInvalidMoves } from './invalid-action.js';
 import { STOP, followState } from './poll.js';
-import { armSounds, playSound, playSounds, preloadSounds, soundsForTransition } from './sounds.js';
+import {
+    armSounds,
+    onSoundUnlockChange,
+    playSound,
+    playSounds,
+    preloadSounds,
+    soundsForTransition,
+    tryUnlockSounds,
+} from './sounds.js';
 
 const PROMOTION_CHOICES = [
     { piece: 'q', label: 'Queen' },
@@ -41,6 +49,17 @@ export function startBoard(game) {
     if (!replay) {
         armSounds();
         preloadSounds();
+
+        const enableSound = game.querySelector('[data-sound-enable]');
+
+        if (enableSound !== null) {
+            onSoundUnlockChange((ready) => {
+                enableSound.hidden = ready;
+            });
+            enableSound.querySelector('[data-enable-sound]')?.addEventListener('click', () => {
+                tryUnlockSounds();
+            });
+        }
     }
 
     const board = game.querySelector('[data-board]');

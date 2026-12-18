@@ -14,6 +14,53 @@ const PLAYBACK_CAP_MS = 2000;
 let context = null;
 const encoded = new Map();
 const decoded = new Map();
+const unlockListeners = new Set();
+
+function notifyUnlockListeners() {
+    const ready = soundPlaybackReady();
+
+    for (const listener of unlockListeners) {
+        listener(ready);
+    }
+}
+
+/** True when the browser will start a clip on the next cue. */
+export function soundPlaybackReady() {
+    try {
+        return audioContext().state === 'running';
+    } catch {
+        return false;
+    }
+}
+
+/** Subscribe to unlock changes. The listener runs once with the current state. */
+export function onSoundUnlockChange(listener) {
+    unlockListeners.add(listener);
+    listener(soundPlaybackReady());
+
+    return () => {
+        unlockListeners.delete(listener);
+    };
+}
+
+function tryUnlockSounds() {
+    let ctx;
+
+    try {
+        ctx = audioContext();
+    } catch {
+        return Promise.resolve();
+    }
+
+    if (ctx.state !== 'suspended') {
+        notifyUnlockListeners();
+        return Promise.resolve();
+    }
+
+    return ctx.resume().then(() => {
+        notifyUnlockListeners();
+    }).catch(() => undefined);
+}
 
 /**
  * Clips for one state change.
@@ -87,16 +134,17 @@ function audioContext() {
 
 export function armSounds() {
     const arm = () => {
-        const ctx = audioContext();
-
-        if (ctx.state === 'suspended') {
-            ctx.resume();
-        }
+        tryUnlockSounds();
     };
 
-    window.addEventListener('pointerdown', arm);
+    window.addEventListener('pointerdown', arm, { passive: true });
+    window.addEventListener('touchstart', arm, { passive: true });
     window.addEventListener('keydown', arm);
+
+    notifyUnlockListeners();
 }
+
+export { tryUnlockSounds };
 
 function loadEncoded(name) {
     let pending = encoded.get(name);
@@ -149,21 +197,17 @@ export function playSound(name) {
         return Promise.resolve();
     }
 
-    const resume = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+    if (ctx.state !== 'running') {
+        return Promise.resolve();
+    }
 
-    return resume.then(() => {
-        if (ctx.state !== 'running') {
-            return undefined;
-        }
-
-        return loadDecoded(name).then((buffer) => new Promise((resolve) => {
-            const source = ctx.createBufferSource();
-            source.buffer = buffer;
-            source.connect(ctx.destination);
-            source.onended = () => resolve();
-            source.start();
-        }));
-    }).catch(() => undefined);
+    return loadDecoded(name).then((buffer) => new Promise((resolve) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.onended = () => resolve();
+        source.start();
+    })).catch(() => undefined);
 }
 
 export function playSounds(names) {

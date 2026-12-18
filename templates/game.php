@@ -172,6 +172,12 @@ $statusLine = match ($match->status) {
             <?php endif; ?>
 
             <?php if ($showsBoard): ?>
+                <?php if (!$isFinished): ?>
+                    <p class="sound-enable" data-sound-enable hidden role="status">
+                        Sounds are muted until you tap Enable sound or interact with the board.
+                        <button type="button" data-enable-sound>Enable sound</button>
+                    </p>
+                <?php endif; ?>
                 <?php if ($ownColor !== null && !$isFinished): ?>
                     <div class="actions" data-actions>
                         <div class="actions__buttons">
