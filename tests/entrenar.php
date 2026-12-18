@@ -119,9 +119,8 @@ $html = $page->body;
 
 check($page->status === 200, 'GET /entrenar responds 200');
 check(str_contains($html, 'Entrenar'), 'training HTML contains Entrenar');
-check(str_contains($html, 'Reset position'), 'training HTML contains Reset position');
-check(str_contains($html, 'Flip board'), 'training HTML contains Flip board');
-check(str_contains($html, 'Mute sounds'), 'training HTML contains Mute sounds');
+check(str_contains($html, 'No timer') && str_contains($html, 'aria-current="page">Solo'), 'Solo is the active untimed board');
+check(str_contains($html, 'Reset') && str_contains($html, 'Flip') && str_contains($html, 'Mute'), 'Solo offers Reset, Flip and Mute');
 check(str_contains($html, 'data-board'), 'training HTML contains a board element');
 check(!str_contains($html, 'data-clock'), 'training HTML does not contain data-clock');
 check(str_contains($html, 'game-page'), 'training page uses the game-page body class');
@@ -169,10 +168,29 @@ $create = $view->render('create', [
     'title' => 'New chess challenge',
     'bodyClass' => 'create-home-page',
 ]);
-check(str_contains($create, 'href="/entrenar"'), 'home contains href="/entrenar"');
 check(
-    preg_match('/<a\b[^>]*href="\/entrenar"[^>]*>\s*Entrenar\s*<\/a>/', $create) === 1,
-    'home link text is Entrenar',
+    str_contains($create, 'With a friend') && str_contains($create, 'Solo'),
+    'home offers friend and solo modes',
+);
+check(
+    preg_match('/<a\b[^>]*href="\/entrenar"[^>]*>\s*Open solo board\s*<\/a>/', $create) === 1,
+    'Open solo board links to the practice board',
+);
+check(
+    str_contains($create, 'method="post" action="/challenges"')
+        && str_contains($create, 'name="white" value="creator" checked')
+        && str_contains($create, 'name="minutes" value="5" checked'),
+    'friend mode defaults to the creator playing White with five minutes',
+);
+check(
+    str_contains($create, '>Create game</button>') && !str_contains($create, 'id="enter-game"'),
+    'Create game submits directly without a second Play step',
+);
+check(
+    str_contains($create, 'name="white" value="opponent"')
+        && str_contains($create, 'name="white" value="random"')
+        && str_contains($create, 'name="minutes" value="10"'),
+    'friend mode also offers Friend, Random and ten minutes',
 );
 
 exit($failed === 0 ? 0 : 1);

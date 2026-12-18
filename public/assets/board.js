@@ -299,7 +299,7 @@ export function startBoard(game) {
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = totalSeconds % 60;
 
-        return `${minutes}:${String(seconds).padStart(2, '0')}`;
+        return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     }
 
     function drawClocks(current) {
@@ -500,9 +500,9 @@ export function startBoard(game) {
     });
 }
 
-/** Static board for the creator share screen while the opponent has not joined. */
-export function startBackdropBoard(game) {
-    const board = game.querySelector('[data-board-backdrop]');
+/** Show the starting position without allowing moves until both seats are filled. */
+export function startWaitingBoard(game) {
+    const board = game.querySelector('[data-board]');
     if (!board) {
         return;
     }

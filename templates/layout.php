@@ -10,6 +10,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <title><?= e($title) ?></title>
+    <?php if ($bodyClass === 'create-home-page' || $bodyClass === 'game-page'): ?>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@500;600&amp;family=Outfit:wght@700&amp;display=swap">
+    <?php endif; ?>
     <link rel="stylesheet" href="/assets/vendor/chessground.css">
     <link rel="stylesheet" href="/assets/app.css">
 </head>

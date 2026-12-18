@@ -60,7 +60,6 @@ export function startTrain(root) {
     }
 
     draw();
-    bindPanel(root);
 
     root.querySelector('[data-reset]')?.addEventListener('click', resetPosition);
     root.querySelector('[data-flip]')?.addEventListener('click', flipBoard);
@@ -197,7 +196,6 @@ export function startTrain(root) {
     function toggleMute() {
         muted = !muted;
         if (muteButton) {
-            muteButton.textContent = muted ? 'Unmute sounds' : 'Mute sounds';
             muteButton.setAttribute('aria-pressed', muted ? 'true' : 'false');
         }
     }
@@ -281,34 +279,4 @@ function resultHeadline(termination) {
     }
 
     return `${side} wins`;
-}
-
-function bindPanel(root) {
-    const shell = root.querySelector('[data-game-shell]');
-    const toggle = root.querySelector('[data-game-panel-toggle]');
-    if (!shell || !toggle) {
-        return;
-    }
-
-    const close = () => {
-        shell.classList.remove('is-panel-open');
-        toggle.setAttribute('aria-expanded', 'false');
-    };
-
-    toggle.addEventListener('click', () => {
-        const open = shell.classList.toggle('is-panel-open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-
-    shell.addEventListener('click', (event) => {
-        if (event.target === shell && shell.classList.contains('is-panel-open')) {
-            close();
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && shell.classList.contains('is-panel-open')) {
-            close();
-        }
-    });
 }

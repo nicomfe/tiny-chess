@@ -8,49 +8,71 @@ $minutes ??= '5';
 $white ??= 'creator';
 ?>
 <div class="create-home">
-    <div class="share-wait__shell create-home__shell">
-        <div class="share-wait__column">
-            <h1 class="share-wait__title">Challenge someone to chess</h1>
-            <p class="share-wait__lead">No account needed</p>
-            <p class="create-home__practice"><a href="/entrenar">Entrenar</a></p>
+    <header class="create-home__header">
+        <img src="/assets/chess-doodle.jpg" width="192" height="144" alt="Hand-drawn illustration of a person playing chess">
+        <h1>Tiny Chess</h1>
+        <p>Play with a friend or practice solo.</p>
+    </header>
 
-            <?php if ($error !== null): ?>
-                <p class="error create-home__error" role="alert"><?= e($error) ?></p>
-            <?php endif; ?>
-
-            <form method="post" action="/challenges" class="create-home__form">
-                <section class="create-home__block" aria-labelledby="create-time">
-                    <h2 id="create-time" class="create-home__heading">Time per player</h2>
-                    <div class="create-home__outline-pair" role="radiogroup" aria-labelledby="create-time">
-                        <label class="create-home__outline-opt">
-                            <input type="radio" name="minutes" value="5" <?= $minutes === '5' ? 'checked' : '' ?>>
-                            <span>5 min</span>
-                        </label>
-                        <label class="create-home__outline-opt">
-                            <input type="radio" name="minutes" value="10" <?= $minutes === '10' ? 'checked' : '' ?>>
-                            <span>10 min</span>
-                        </label>
-                    </div>
-                </section>
-
-                <section class="create-home__block" aria-labelledby="create-white">
-                    <h2 id="create-white" class="create-home__heading">Who plays white</h2>
-                    <div class="create-home__outline-pair" role="radiogroup" aria-labelledby="create-white">
-                        <label class="create-home__outline-opt">
-                            <input type="radio" name="white" value="creator" <?= $white === 'creator' ? 'checked' : '' ?>>
-                            <span>I do</span>
-                        </label>
-                        <label class="create-home__outline-opt">
-                            <input type="radio" name="white" value="opponent" <?= $white === 'opponent' ? 'checked' : '' ?>>
-                            <span>Opponent</span>
-                        </label>
-                    </div>
-                </section>
-
-                <div class="share-wait__cta create-home__submit-wrap">
-                    <button type="submit" class="share-wait__share-btn">Create challenge</button>
-                </div>
-            </form>
-        </div>
+    <div class="create-home__modes" role="radiogroup" aria-label="Game mode">
+        <label>
+            <input type="radio" name="mode" value="friend" aria-controls="friend-panel" checked>
+            <span>With a friend</span>
+        </label>
+        <label>
+            <input type="radio" name="mode" value="solo" aria-controls="solo-panel">
+            <span>Solo</span>
+        </label>
     </div>
+
+    <section id="friend-panel" class="create-home__panel" aria-label="Play with a friend">
+        <form method="post" action="/challenges" id="create-game">
+            <fieldset>
+                <legend>Who plays White?</legend>
+                <div class="create-home__chips">
+                    <label>
+                        <input type="radio" name="white" value="creator" <?= $white === 'creator' ? 'checked' : '' ?>>
+                        <span>Me</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="white" value="opponent" <?= $white === 'opponent' ? 'checked' : '' ?>>
+                        <span>Friend</span>
+                    </label>
+                    <label id="random-color" hidden>
+                        <input type="radio" name="white" value="random">
+                        <span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M3 6h3l4 4m4 4 4 4h3m-4-4 4 4-4 4M3 18h3L18 6h3m-4-4 4 4-4 4"/>
+                            </svg>
+                            Random
+                        </span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Time control</legend>
+                <div class="create-home__chips">
+                    <?php foreach (['5', '10'] as $duration): ?>
+                        <label>
+                            <input type="radio" name="minutes" value="<?= $duration ?>" <?= $minutes === $duration ? 'checked' : '' ?>>
+                            <span><?= $duration ?> min</span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="create-home__primary">Create game</button>
+        </form>
+        <p id="create-error" role="alert"><?= e($error ?? '') ?></p>
+    </section>
+
+    <section id="solo-panel" class="create-home__panel" aria-label="Play solo">
+        <div>
+            <h2>Free board · No timer</h2>
+            <p>Move both sides freely. Reset the position or flip the board anytime.</p>
+        </div>
+        <a class="create-home__primary" href="/entrenar">Open solo board</a>
+    </section>
 </div>
+<script type="module" src="/assets/create.js"></script>

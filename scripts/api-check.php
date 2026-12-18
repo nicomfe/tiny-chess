@@ -146,13 +146,9 @@ function page_attribute(string $body, string $attribute): ?string
 /** Which side's clock sits under the board (the player's side when seated). */
 function clock_below_board(string $body): ?string
 {
-    if (!preg_match('/class="game__board-stack"[^>]*>(.*?)<p class="turn"/s', $body, $stack)) {
-        return null;
-    }
+    preg_match('/data-board\b.*?data-clock="(white|black)"/s', $body, $clock);
 
-    preg_match_all('/data-clock="(white|black)"/', $stack[1], $clocks);
-
-    return $clocks[1][array_key_last($clocks[1])] ?? null;
+    return $clock[1] ?? null;
 }
 
 /**
@@ -1078,8 +1074,8 @@ fwrite(STDOUT, "\nPretty URLs and HTML pages\n");
 check('create form responds at /', request('GET', $baseUrl . '/')['status'] === 200);
 check('play page responds at /game/{matchId}', $publicPage['status'] === 200, "got {$publicPage['status']}");
 $creatorPage = request('GET', (string) $creatorUrl);
-check('creator page labels "Your link"', str_contains($creatorPage['body'], 'Your link'));
-check('creator page labels "Opponent link"', str_contains($creatorPage['body'], 'Opponent link'));
+check('creator page keeps the private link out of the markup', !str_contains($creatorPage['body'], '?token='));
+check('creator page offers Copy link', str_contains($creatorPage['body'], 'Copy link'));
 check('creator page shows the shareable play url', str_contains($creatorPage['body'], (string) $playUrl));
 
 fwrite(STDOUT, "\nUnknown matches\n");
