@@ -5,7 +5,20 @@ import { test } from 'node:test';
 
 // Load the browser modules, including the shipped Chessground, as ESM.
 const hooks = registerHooks({
-    load: (url, context, next) => next(url, { ...context, format: 'module' }),
+    load: (url, context, next) => {
+        const loaded = next(url, { ...context, format: 'module' });
+        if (!String(url).endsWith('/public/assets/board.js')) {
+            return loaded;
+        }
+
+        return {
+            ...loaded,
+            source: String(loaded.source).replace(
+                'const ground = Chessground(',
+                'const ground = globalThis.__matchBoardGround = Chessground(',
+            ),
+        };
+    },
 });
 const { startBoard } = await import('../public/assets/board.js');
 const { startTrain } = await import('../public/assets/train.js');
@@ -88,7 +101,17 @@ async function openBoard(t, start, post, dataset = {}) {
         '[data-reset]': new Element('button'),
         '[data-offer-draw]': new Element('button'),
     };
-    const position = { fen, turn: 'white', dests, status: 'active', moveCount: 0, moves: [], you: { color: 'white', canMove: true } };
+    const position = {
+        fen,
+        turn: 'white',
+        dests,
+        check: false,
+        status: 'active',
+        moveCount: 0,
+        moves: [],
+        you: { color: 'white', canMove: true },
+        clocks: { white: 300_000, black: 300_000, running: 'white' },
+    };
     t.mock.method(globalThis, 'fetch', async (url, options) => {
         if (url.startsWith('/assets/')) return new Response(url);
         if (options.method === 'POST') return post(url);
@@ -187,6 +210,60 @@ test('a draw rejection sounds once, but network failures are silent', async t =>
     board.click('offer-draw');
     await setImmediate();
     assert.deepEqual(heard, [invalid]);
+});
+
+test('startBoard: a clock-only poll does not undo a move waiting on the server', async t => {
+    const pending = Promise.withResolvers();
+    const board = await openBoard(t, startBoard, () => pending.promise);
+    board.move('e2', 'e4');
+    await setImmediate();
+    assert.ok(globalThis.__matchBoardGround.state.pieces.has('e4'));
+
+    board.position.clocks.white -= 1000;
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.ok(
+        globalThis.__matchBoardGround.state.pieces.has('e4'),
+        'clock poll must not redraw the pre-move FEN over the optimistic drop',
+    );
+
+    pending.resolve(Response.json({
+        ...board.position,
+        fen: '4k3/8/8/8/4P3/8/3P4/4K3 b - - 0 1',
+        turn: 'black',
+        moveCount: 1,
+        moves: [{ number: 1, uci: 'e2e4', san: 'e4' }],
+        you: { color: 'white', canMove: false },
+        dests: null,
+        clocks: { ...board.position.clocks, running: 'black' },
+    }));
+    await setImmediate();
+    assert.ok(globalThis.__matchBoardGround.state.pieces.has('e4'));
+});
+
+test('startBoard: a draw-offer poll does not undo a move waiting on the server', async t => {
+    const pending = Promise.withResolvers();
+    const board = await openBoard(t, startBoard, () => pending.promise);
+    board.move('e2', 'e4');
+    await setImmediate();
+    assert.ok(globalThis.__matchBoardGround.state.pieces.has('e4'));
+
+    board.position.drawOffer = { by: 'black' };
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.ok(globalThis.__matchBoardGround.state.pieces.has('e4'));
+
+    pending.resolve(Response.json({
+        ...board.position,
+        fen: '4k3/8/8/8/4P3/8/3P4/4K3 b - - 0 1',
+        turn: 'black',
+        moveCount: 1,
+        moves: [{ number: 1, uci: 'e2e4', san: 'e4' }],
+        you: { color: 'white', canMove: false },
+        dests: null,
+    }));
+    await setImmediate();
+    assert.ok(globalThis.__matchBoardGround.state.pieces.has('e4'));
 });
 
 test('a draw rejection after a newer poll stays silent', async t => {

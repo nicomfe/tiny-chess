@@ -161,14 +161,16 @@ export function startBoard(game) {
         // Polls arrive every second whether or not anything happened, and
         // touching the board is not free while a player has a piece in hand.
         const previous = state;
-        const changed = previous === null
+        const positionChanged = previous === null
             || previous.fen !== payload.fen
             || previous.moveCount !== payload.moveCount
             || previous.status !== payload.status
             || previous.you.canMove !== payload.you.canMove
-            || previous.drawOffer?.by !== payload.drawOffer?.by
-            || (previous.drawEventCount ?? 0) !== (payload.drawEventCount ?? 0)
-            || clocksChanged(previous?.clocks, payload.clocks);
+            || previous.check !== payload.check
+            || previous.turn !== payload.turn;
+        const moveListChanged = previous === null
+            || previous.moveCount !== payload.moveCount
+            || (previous.drawEventCount ?? 0) !== (payload.drawEventCount ?? 0);
 
         state = payload;
         pliesDrawn = payload.moveCount;
@@ -182,10 +184,14 @@ export function startBoard(game) {
             ground.set({ viewOnly: true, movable: { color: undefined, dests: new Map() } });
         }
 
-        if (changed) {
+        // Clock ticks and draw-offer metadata must not call ground.set with the
+        // server's FEN while Chessground is still showing the player's drop.
+        if (positionChanged) {
             // Whatever the last attempt got wrong, the position has moved on.
             showError('');
             draw(payload);
+            drawMoveList();
+        } else if (moveListChanged) {
             drawMoveList();
         }
 
@@ -267,16 +273,6 @@ export function startBoard(game) {
         }
 
         moveList.replaceChildren(...items);
-    }
-
-    function clocksChanged(before, after) {
-        if (before === undefined || after === undefined) {
-            return before !== after;
-        }
-
-        return before.white !== after.white
-            || before.black !== after.black
-            || before.running !== after.running;
     }
 
     function formatClock(ms) {
