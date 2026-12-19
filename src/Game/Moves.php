@@ -68,6 +68,10 @@ final class Moves
             throw MoveRejected::because(MoveRejection::NotYourTurn);
         }
 
+        if ($match->drawOfferBy !== null) {
+            throw MoveRejected::because(MoveRejection::DrawOfferPending);
+        }
+
         $played = $position->play($move);
         if ($played === null) {
             throw MoveRejected::because(MoveRejection::IllegalMove);

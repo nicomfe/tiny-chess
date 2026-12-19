@@ -212,6 +212,26 @@ final class MatchRepository
         ));
     }
 
+    public function hasOfferOnMove(string $matchId, Color $by, int $afterMoveNumber): bool
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM draw_events
+              WHERE match_id = :match_id
+                AND kind = :kind
+                AND by_color = :by_color
+                AND after_move_number = :after_move_number
+              LIMIT 1',
+        );
+        $statement->execute([
+            'match_id' => $matchId,
+            'kind' => DrawEventKind::Offer->value,
+            'by_color' => $by->value,
+            'after_move_number' => $afterMoveNumber,
+        ]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
     public function lastDrawEventNumber(string $matchId): int
     {
         $statement = $this->pdo->prepare(

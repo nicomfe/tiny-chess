@@ -230,6 +230,10 @@ body.game-page main {
 }
 
 @media (max-width: 47.999rem) {
+    .game__panel {
+        overflow: hidden;
+    }
+
     body.game-page main {
         max-width: 34.25rem;
         padding-inline: clamp(1rem, 4vw, 1.5rem);
@@ -335,26 +339,15 @@ body.game-page main {
 }
 
 .game__panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: clamp(1rem, 2.5vw, 1.5rem);
     gap: 1rem;
 }
 
-.game[data-status="waiting"] .game__panel,
 .game[data-status="waiting"] [data-copy] {
     justify-content: center;
-    text-align: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .game[data-status="waiting"] .game__panel h1 {
-        animation: waiting-blink 1.6s ease-in-out infinite;
-    }
-}
-
-@keyframes waiting-blink {
-    50% { opacity: 0.45; }
 }
 
 .game__panel header {
@@ -438,17 +431,55 @@ body.game-page main {
     font: inherit;
 }
 
-.actions,
-[data-draw-incoming] {
+.actions {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin-top: auto;
 }
 
+.panel-notice {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    background: #f7df9c;
+    text-align: center;
+}
+
+.panel-notice > :is(h1, p):first-child {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.panel-notice__hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.panel-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    margin: 0;
+    border-radius: calc(1rem - 2px);
+}
+
+.game-page .panel-cover[hidden] {
+    display: none;
+}
+
 .draw-offer__choices {
     display: flex;
     gap: 0.5rem;
+    width: 100%;
 }
 
 .draw-offer__choices button {

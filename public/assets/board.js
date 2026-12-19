@@ -388,17 +388,24 @@ export function startBoard(game) {
         const offerButton = game.querySelector('[data-offer-draw]');
         const pendingNotice = game.querySelector('[data-draw-pending]');
         const incomingNotice = game.querySelector('[data-draw-incoming]');
+        const copyButton = game.querySelector('[data-copy]');
+        const resignButton = game.querySelector('[data-resign]');
         const youOffered = offerBy === ownColor;
 
         actions.hidden = !inPlay;
-        game.querySelector('[data-resign]').hidden = !inPlay;
+        if (resignButton !== null) {
+            resignButton.hidden = !inPlay || youOffered;
+        }
         if (muteButton !== null) {
-            muteButton.hidden = !inPlay;
+            muteButton.hidden = !inPlay || youOffered;
+        }
+        if (copyButton !== null) {
+            copyButton.hidden = youOffered;
         }
 
         if (offerButton !== null) {
-            offerButton.hidden = !inPlay;
-            offerButton.disabled = offerBy !== null;
+            offerButton.hidden = !inPlay || youOffered;
+            offerButton.disabled = offerBy !== null || offeredOnThisTurn(current.moveCount ?? 0);
         }
 
         if (pendingNotice !== null) {
@@ -408,6 +415,20 @@ export function startBoard(game) {
         if (incomingNotice !== null) {
             incomingNotice.hidden = !theyOffered;
         }
+    }
+
+    function offeredOnThisTurn(moveCount) {
+        if (ownColor === null) {
+            return false;
+        }
+
+        for (const event of drawEvents.values()) {
+            if (event.kind === 'offer' && event.by === ownColor && event.afterMove === moveCount) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     async function postAction(path, body) {

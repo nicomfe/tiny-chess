@@ -75,6 +75,11 @@ final class Draws
             throw ActionRejected::because(ActionRejection::DrawAlreadyOffered);
         }
 
+        $afterMove = $this->matches->lastMoveNumber($matchId);
+        if ($this->matches->hasOfferOnMove($matchId, $color, $afterMove)) {
+            throw ActionRejected::because(ActionRejection::DrawOfferedThisTurn);
+        }
+
         $offered = $match->withDrawOffered($color);
         $this->matches->saveDrawOffer($offered);
         $this->recordDrawEvent($matchId, $color, DrawEventKind::Offer);

@@ -217,7 +217,7 @@ test('propose draw stays disabled while an offer is unanswered', async t => {
     t.mock.timers.tick(1000);
     await setImmediate();
     assert.equal(board.offerButton.disabled, true);
-    assert.equal(board.offerButton.hidden, false);
+    assert.equal(board.offerButton.hidden, true);
 
     board.position.drawOffer = { by: 'black' };
     t.mock.timers.tick(1000);
@@ -226,6 +226,32 @@ test('propose draw stays disabled while an offer is unanswered', async t => {
     assert.equal(board.offerButton.hidden, false);
 
     board.position.drawOffer = null;
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, false);
+});
+
+test('propose draw stays disabled after your offer on this turn is answered', async t => {
+    const board = await openBoard(t, startBoard);
+    board.position.drawOffer = null;
+    board.position.drawEventCount = 1;
+    board.position.drawEvents = [{ number: 1, kind: 'offer', by: 'white', afterMove: 0 }];
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, true);
+
+    board.position.moveCount = 1;
+    board.position.drawEvents = [];
+    t.mock.timers.tick(1000);
+    await setImmediate();
+    assert.equal(board.offerButton.disabled, false);
+});
+
+test('the other player can still offer once on the same turn', async t => {
+    const board = await openBoard(t, startBoard);
+    board.position.drawOffer = null;
+    board.position.drawEventCount = 1;
+    board.position.drawEvents = [{ number: 1, kind: 'offer', by: 'black', afterMove: 0 }];
     t.mock.timers.tick(1000);
     await setImmediate();
     assert.equal(board.offerButton.disabled, false);

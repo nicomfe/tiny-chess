@@ -892,16 +892,35 @@ check('the empty accept names the reason', ($acceptNone['json']['error'] ?? null
 $declineNone = draw_action($baseUrl, $noOffer['matchId'], 'decline', null, $noOffer['creatorToken']);
 check('declining with no offer is refused', $declineNone['status'] === 409, $declineNone['body']);
 
-fwrite(STDOUT, "\nA new move clears an outstanding draw offer\n");
-$clearedByMove = seated_game($baseUrl);
-draw_action($baseUrl, $clearedByMove['matchId'], 'offer', $clearedByMove['joinerCookie']);
-$afterOfferMove = submit_move($baseUrl, $clearedByMove['matchId'], 'e2e4', null, $clearedByMove['creatorToken']);
-check('the move after an offer is accepted', $afterOfferMove['status'] === 200, $afterOfferMove['body']);
-check('the accepted move clears the offer', is_null_field($afterOfferMove['json'], 'drawOffer'), $afterOfferMove['body']);
+fwrite(STDOUT, "\nA move has to wait until the draw offer is answered\n");
+$blocked = seated_game($baseUrl);
+draw_action($baseUrl, $blocked['matchId'], 'offer', $blocked['joinerCookie']);
+$duringOffer = submit_move($baseUrl, $blocked['matchId'], 'e2e4', null, $blocked['creatorToken']);
+check('a move during a draw offer is refused', $duringOffer['status'] === 409, $duringOffer['body']);
+check('the refusal names the pending offer', ($duringOffer['json']['error'] ?? null) === 'draw_offer_pending', $duringOffer['body']);
 check(
-    'a later poll also shows no offer',
-    is_null_field(match_state($baseUrl, $clearedByMove['matchId'])['json'], 'drawOffer'),
+    'the offer is still on the table',
+    (match_state($baseUrl, $blocked['matchId'])['json']['drawOffer']['by'] ?? null) === 'black',
 );
+$answered = draw_action($baseUrl, $blocked['matchId'], 'decline', null, $blocked['creatorToken']);
+check('declining lets the game continue', $answered['status'] === 200, $answered['body']);
+$afterAnswer = submit_move($baseUrl, $blocked['matchId'], 'e2e4', null, $blocked['creatorToken']);
+check('a move after the offer is answered is accepted', $afterAnswer['status'] === 200, $afterAnswer['body']);
+
+fwrite(STDOUT, "\nEach player can offer a draw once per turn\n");
+$once = seated_game($baseUrl);
+draw_action($baseUrl, $once['matchId'], 'offer', null, $once['creatorToken']);
+draw_action($baseUrl, $once['matchId'], 'decline', $once['joinerCookie']);
+$secondOffer = draw_action($baseUrl, $once['matchId'], 'offer', null, $once['creatorToken']);
+check('the same player cannot offer again this turn', $secondOffer['status'] === 409, $secondOffer['body']);
+check('the repeat offer names the turn limit', ($secondOffer['json']['error'] ?? null) === 'draw_offered_this_turn', $secondOffer['body']);
+$otherOffer = draw_action($baseUrl, $once['matchId'], 'offer', $once['joinerCookie']);
+check('the other player can still offer once this turn', $otherOffer['status'] === 200, $otherOffer['body']);
+draw_action($baseUrl, $once['matchId'], 'decline', null, $once['creatorToken']);
+$played = submit_move($baseUrl, $once['matchId'], 'e2e4', null, $once['creatorToken']);
+check('play resumes after both offers on the turn are answered', $played['status'] === 200, $played['body']);
+$offerNextTurn = draw_action($baseUrl, $once['matchId'], 'offer', null, $once['creatorToken']);
+check('a new turn lets the same player offer again', $offerNextTurn['status'] === 200, $offerNextTurn['body']);
 
 fwrite(STDOUT, "\nSpectators cannot resign or negotiate draws\n");
 $watchedDraw = seated_game($baseUrl);

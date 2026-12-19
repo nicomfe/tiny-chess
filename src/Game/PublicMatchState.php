@@ -29,7 +29,10 @@ final class PublicMatchState
         $moves = $snapshot->moves;
         $position = $match->position();
         $color = $match->colorFor($role);
-        $canMove = $color !== null && $match->allowsMoves() && $position->sideToMove() === $color;
+        $canMove = $color !== null
+            && $match->allowsMoves()
+            && $match->drawOfferBy === null
+            && $position->sideToMove() === $color;
         $clocks = $clock->display($match, $position->sideToMove());
 
         return [

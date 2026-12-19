@@ -14,6 +14,7 @@ enum MoveRejection: string
     case NotYourTurn = 'not_your_turn';
     case MalformedMove = 'malformed_move';
     case IllegalMove = 'illegal_move';
+    case DrawOfferPending = 'draw_offer_pending';
 
     public function message(): string
     {
@@ -25,6 +26,7 @@ enum MoveRejection: string
             self::NotYourTurn => 'It is not your turn.',
             self::MalformedMove => 'That is not a move this board understands.',
             self::IllegalMove => 'That move is not legal in this position.',
+            self::DrawOfferPending => 'Answer the draw offer before the next move.',
         };
     }
 }

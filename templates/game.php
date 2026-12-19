@@ -89,7 +89,7 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
             <?php endif; ?>
         </section>
         <?php $clock($orientation); ?>
-        <aside class="game__panel" aria-label="Game actions">
+        <aside class="game__panel<?= $isWaiting ? ' panel-notice' : '' ?>" aria-label="Game actions">
             <?php if ($isWaiting): ?>
                 <h1>Waiting for friend</h1>
             <?php else: ?>
@@ -124,8 +124,11 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
             <?php endif; ?>
             <?php if ($ownColor !== null && $match->allowsMoves()): ?>
                 <div class="actions" data-actions>
-                    <p data-draw-pending hidden role="status">Draw offered — waiting for your opponent.</p>
-                    <div data-draw-incoming hidden role="region" aria-label="Draw offer">
+                    <div class="panel-notice panel-cover" data-draw-pending hidden role="status">
+                        <p>Draw offered to your friend.</p>
+                        <p class="panel-notice__hint">Waiting reply</p>
+                    </div>
+                    <div class="panel-notice panel-cover" data-draw-incoming hidden role="region" aria-label="Draw offer">
                         <p>Draw offered</p>
                         <div class="draw-offer__choices">
                             <button type="button" data-accept-draw><?= $icon('check') ?> Accept</button>

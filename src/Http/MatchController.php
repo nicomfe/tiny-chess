@@ -218,7 +218,7 @@ final class MatchController
         return match ($reason) {
             MoveRejection::MatchNotFound => 404,
             MoveRejection::NotAPlayer => 403,
-            MoveRejection::MatchNotStarted, MoveRejection::MatchFinished, MoveRejection::NotYourTurn => 409,
+            MoveRejection::MatchNotStarted, MoveRejection::MatchFinished, MoveRejection::NotYourTurn, MoveRejection::DrawOfferPending => 409,
             MoveRejection::MalformedMove, MoveRejection::IllegalMove => 422,
         };
     }
@@ -228,7 +228,7 @@ final class MatchController
         return match ($reason) {
             ActionRejection::MatchNotFound => 404,
             ActionRejection::NotAPlayer => 403,
-            ActionRejection::MatchNotStarted, ActionRejection::MatchFinished, ActionRejection::NoDrawOffer, ActionRejection::OwnDrawOffer, ActionRejection::DrawAlreadyOffered => 409,
+            ActionRejection::MatchNotStarted, ActionRejection::MatchFinished, ActionRejection::NoDrawOffer, ActionRejection::OwnDrawOffer, ActionRejection::DrawAlreadyOffered, ActionRejection::DrawOfferedThisTurn => 409,
             ActionRejection::MalformedAction => 422,
         };
     }

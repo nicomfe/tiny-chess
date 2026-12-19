@@ -15,6 +15,7 @@ enum ActionRejection: string
     case NoDrawOffer = 'no_draw_offer';
     case OwnDrawOffer = 'own_draw_offer';
     case DrawAlreadyOffered = 'draw_already_offered';
+    case DrawOfferedThisTurn = 'draw_offered_this_turn';
 
     public function message(): string
     {
@@ -27,6 +28,7 @@ enum ActionRejection: string
             self::NoDrawOffer => 'There is no draw offer to answer.',
             self::OwnDrawOffer => 'Your opponent has to answer the draw offer.',
             self::DrawAlreadyOffered => 'There is already a draw offer on the table.',
+            self::DrawOfferedThisTurn => 'You can only offer a draw once per turn.',
         };
     }
 }
