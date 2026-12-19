@@ -24,6 +24,7 @@ services:
             - '../src/Http/'
             - '../src/Security/'
             - '../src/View/'
+            - '../src/Persistence/'
             - '../src/App.php'
             - '../src/Clock.php'
             - '../src/Config.php'
@@ -37,6 +38,8 @@ services:
             - '../src/Controller/'
             - '../src/Entity/'
             - '../src/Repository/'
+            - '../src/Persistence/'
+            - '../src/MatchLinkFactoryFactory.php'
             - '../src/helpers.php'
 
     Chess\Config:
@@ -44,21 +47,20 @@ services:
         arguments:
             $projectRoot: '%kernel.project_dir%'
 
-    Chess\Database:
-        factory: ['Chess\Database', 'connect']
-        arguments:
-            $config: '@Chess\Config'
-
     PDO:
-        alias: Chess\Database
+        class: PDO
+        factory: ['App\Persistence\DoctrinePdo', 'fromConnection']
+        arguments:
+            $connection: '@doctrine.dbal.default_connection'
 
     Chess\Security\Tokens:
         arguments:
             $secret: '%env(APP_SECRET)%'
 
     Chess\Game\MatchLinkFactory:
+        factory: ['App\MatchLinkFactoryFactory', 'fromBaseUrl']
         arguments:
-            $baseUrlOverride: '%env(default::APP_BASE_URL)%'
+            $baseUrl: '%env(default::APP_BASE_URL)%'
 
     Chess\View\View:
         arguments:
