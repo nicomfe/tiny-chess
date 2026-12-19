@@ -1,12 +1,6 @@
-<?php
-/** @var string|null $error */
-/** @var string|null $minutes */
-/** @var string|null $white */
+{% extends 'layout.html.twig' %}
 
-$error ??= null;
-$minutes ??= '5';
-$white ??= 'creator';
-?>
+{% block body %}
 <div class="create-home">
     <header class="create-home__header">
         <img src="/assets/chess-doodle.jpg" width="192" height="144" alt="Hand-drawn illustration of a person playing chess">
@@ -31,11 +25,11 @@ $white ??= 'creator';
                 <legend>Who plays White?</legend>
                 <div class="create-home__chips">
                     <label>
-                        <input type="radio" name="white" value="creator" <?= $white === 'creator' ? 'checked' : '' ?>>
+                        <input type="radio" name="white" value="creator" {{ white == 'creator' ? 'checked' : '' }}>
                         <span>Me</span>
                     </label>
                     <label>
-                        <input type="radio" name="white" value="opponent" <?= $white === 'opponent' ? 'checked' : '' ?>>
+                        <input type="radio" name="white" value="opponent" {{ white == 'opponent' ? 'checked' : '' }}>
                         <span>Friend</span>
                     </label>
                     <label id="random-color" hidden>
@@ -53,18 +47,18 @@ $white ??= 'creator';
             <fieldset>
                 <legend>Time control</legend>
                 <div class="create-home__chips">
-                    <?php foreach (['5', '10'] as $duration): ?>
+                    {% for duration in ['5', '10'] %}
                         <label>
-                            <input type="radio" name="minutes" value="<?= $duration ?>" <?= $minutes === $duration ? 'checked' : '' ?>>
-                            <span><?= $duration ?> min</span>
+                            <input type="radio" name="minutes" value="{{ duration }}" {{ minutes == duration ? 'checked' : '' }}>
+                            <span>{{ duration }} min</span>
                         </label>
-                    <?php endforeach; ?>
+                    {% endfor %}
                 </div>
             </fieldset>
 
             <button type="submit" class="create-home__primary">Create game</button>
         </form>
-        <p id="create-error" role="alert"><?= e($error ?? '') ?></p>
+        <p id="create-error" role="alert">{{ error }}</p>
     </section>
 
     <section id="solo-panel" class="create-home__panel" aria-label="Play solo">
@@ -76,3 +70,4 @@ $white ??= 'creator';
     </section>
 </div>
 <script type="module" src="/assets/create.js"></script>
+{% endblock %}

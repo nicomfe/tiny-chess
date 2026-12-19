@@ -1,52 +1,40 @@
-<?php
+{% extends 'layout.html.twig' %}
+{% import 'board-header.html.twig' as icons %}
 
-use Chess\Game\Color;
-use Chess\Game\GameMatch;
-use Chess\Game\MatchStatus;
-use Chess\Game\Role;
-
-/** @var GameMatch $match */
-/** @var Role $role */
-/** @var string $playUrl */
-
-$isWaiting = $match->status === MatchStatus::Waiting;
-$isAbandoned = $match->status === MatchStatus::Abandoned;
-$isFinished = $match->status === MatchStatus::Finished;
-$minutes = $match->timeControl->minutes();
-
-// A spectator has no color, which is both the fixed white-at-the-bottom view
-// and what tells the board to accept no input at all.
-$ownColor = $match->colorFor($role);
-$orientation = $ownColor ?? Color::White;
-$clock = static function (Color $color) use ($ownColor, $match): void {
-    $label = "";
-    if ($ownColor !== null) {
-        $label = ($color === $ownColor ? 'You' : 'Friend');
-    }
-    $remaining = $color === Color::White ? $match->whiteRemainingMs : $match->blackRemainingMs;
-    $seconds = $remaining === null ? $match->timeControl->value : (int) ceil($remaining / 1000);
-    ?>
-    <div class="game__clock" data-clock="<?= $color->value ?>">
-        <span><?= e($label) ?></span>
-        <span data-clock-time><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></span>
+{% macro clock(color, match, ownColor) %}
+    {% set label = '' %}
+    {% if ownColor is not null %}
+        {% set label = color.value == ownColor.value ? 'You' : 'Friend' %}
+    {% endif %}
+    {% set remaining = color.value == 'white' ? match.whiteRemainingMs : match.blackRemainingMs %}
+    {% set seconds = remaining is null ? match.timeControl.value : (remaining / 1000)|round(0, 'ceil') %}
+    <div class="game__clock" data-clock="{{ color.value }}">
+        <span>{{ label }}</span>
+        <span data-clock-time>{{ '%02d:%02d'|format(seconds // 60, seconds % 60) }}</span>
     </div>
-    <?php
-};
-?>
+{% endmacro %}
+
+{% block body %}
+{% set isWaiting = match.status.value == 'waiting' %}
+{% set isAbandoned = match.status.value == 'abandoned' %}
+{% set isFinished = match.status.value == 'finished' %}
+{% set minutes = match.timeControl.minutes %}
+{% set ownColor = match.colorFor(role) %}
+{% set orientation = ownColor ?? constant('Chess\\Game\\Color::White') %}
 <div class="game"
-     data-match-id="<?= e($match->id) ?>"
-     data-status="<?= e($match->status->value) ?>"
-     data-role="<?= e($role->value) ?>"
-     data-fen="<?= e($match->fen) ?>"
-     data-orientation="<?= e($orientation->value) ?>"
-     data-color="<?= e($ownColor?->value ?? '') ?>">
-    <?php require __DIR__ . '/board-header.php'; ?>
-    <?php if ($isAbandoned): ?>
+     data-match-id="{{ match.id }}"
+     data-status="{{ match.status.value }}"
+     data-role="{{ role.value }}"
+     data-fen="{{ match.fen }}"
+     data-orientation="{{ orientation.value }}"
+     data-color="{{ ownColor ? ownColor.value : '' }}">
+    {% include 'board-header.html.twig' with { minutes: minutes } %}
+    {% if isAbandoned %}
         <h1>Challenge expired</h1>
         <p>Nobody joined in time. Start a new game or ask for a new link.</p>
-    <?php else: ?>
+    {% else %}
     <div class="game__shell">
-        <?php $clock($orientation->opposite()); ?>
+        {{ _self.clock(orientation.opposite, match, ownColor) }}
         <section class="play" aria-label="Chessboard">
             <div class="board" data-board></div>
             <div class="ceremony" data-ceremony hidden>
@@ -73,7 +61,7 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                 </div>
                 <div class="confetti" data-ceremony-confetti aria-hidden="true"></div>
             </div>
-            <?php if ($ownColor !== null && $match->allowsMoves()): ?>
+            {% if ownColor is not null and match.allowsMoves %}
                 <div class="resign-confirm" data-resign-confirm hidden>
                     <button type="button" class="resign-confirm__backdrop" data-resign-confirm-dismiss
                             aria-label="Cancel resignation"></button>
@@ -86,43 +74,43 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                         </div>
                     </div>
                 </div>
-            <?php endif; ?>
+            {% endif %}
         </section>
-        <?php $clock($orientation); ?>
-        <aside class="game__panel<?= $isWaiting ? ' panel-notice' : '' ?>" aria-label="Game actions">
-            <?php if ($isWaiting): ?>
+        {{ _self.clock(orientation, match, ownColor) }}
+        <aside class="game__panel{{ isWaiting ? ' panel-notice' : '' }}" aria-label="Game actions">
+            {% if isWaiting %}
                 <h1>Waiting for friend</h1>
-            <?php else: ?>
+            {% else %}
                 <header>
                     <h1>TinyChess</h1>
-                    <span><?= $isFinished ? 'Game over' : 'In progress' ?></span>
+                    <span>{{ isFinished ? 'Game over' : 'In progress' }}</span>
                 </header>
-            <?php endif; ?>
-            <?php if ($ownColor !== null && !$isFinished): ?>
+            {% endif %}
+            {% if ownColor is not null and not isFinished %}
                 <div class="invite">
                     <button type="button" data-copy>
-                        <?= $icon('link') ?>
+                        {{ icons.icon('link') }}
                         <span data-copy-label aria-live="polite">Copy link</span>
-                        <?php if (!$isWaiting): ?>
-                            <span class="invite__url"><?= e(preg_replace('#^https?://#', '', $playUrl)) ?></span>
-                        <?php endif; ?>
+                        {% if not isWaiting %}
+                            <span class="invite__url">{{ playUrl|replace({'https://': '', 'http://': ''}) }}</span>
+                        {% endif %}
                     </button>
-                    <input readonly hidden value="<?= e($playUrl) ?>" aria-label="Link to share with your friend">
+                    <input readonly hidden value="{{ playUrl }}" aria-label="Link to share with your friend">
                 </div>
-            <?php endif; ?>
-            <?php if ($isFinished): ?>
-                <p class="result" role="status" data-result><?= e($match->resultHeadline()) ?></p>
-            <?php elseif (!$isWaiting): ?>
+            {% endif %}
+            {% if isFinished %}
+                <p class="result" role="status" data-result>{{ match.resultHeadline }}</p>
+            {% elseif not isWaiting %}
                 <p data-turn role="status" hidden></p>
-            <?php endif; ?>
-            <?php if ($role === Role::Spectator && !$isWaiting): ?>
+            {% endif %}
+            {% if role.value == 'spectator' and not isWaiting %}
                 <p>You are watching this challenge. Both seats are taken.</p>
-            <?php endif; ?>
-            <?php if (!$isWaiting): ?>
+            {% endif %}
+            {% if not isWaiting %}
                 <p class="move-error" data-move-error role="alert" hidden></p>
                 <ol class="moves" data-move-list></ol>
-            <?php endif; ?>
-            <?php if ($ownColor !== null && $match->allowsMoves()): ?>
+            {% endif %}
+            {% if ownColor is not null and match.allowsMoves %}
                 <div class="actions" data-actions>
                     <div class="panel-notice panel-cover" data-draw-pending hidden role="status">
                         <p>Draw offered to your friend.</p>
@@ -131,20 +119,21 @@ $clock = static function (Color $color) use ($ownColor, $match): void {
                     <div class="panel-notice panel-cover" data-draw-incoming hidden role="region" aria-label="Draw offer">
                         <p>Draw offered</p>
                         <div class="draw-offer__choices">
-                            <button type="button" data-accept-draw><?= $icon('check') ?> Accept</button>
-                            <button type="button" data-decline-draw><?= $icon('x') ?> Decline</button>
+                            <button type="button" data-accept-draw>{{ icons.icon('check') }} Accept</button>
+                            <button type="button" data-decline-draw>{{ icons.icon('x') }} Decline</button>
                         </div>
                     </div>
-                    <button type="button" data-offer-draw><?= $icon('draw') ?> Propose draw</button>
-                    <button type="button" class="actions__resign" data-resign><?= $icon('flag') ?> Resign</button>
+                    <button type="button" data-offer-draw>{{ icons.icon('draw') }} Propose draw</button>
+                    <button type="button" class="actions__resign" data-resign>{{ icons.icon('flag') }} Resign</button>
                     <button type="button" data-mute aria-pressed="false">
-                        <?= $icon('sound') . $icon('muted') ?>
+                        {{ icons.icon('sound') }}{{ icons.icon('muted') }}
                         <span>Mute</span>
                         <span>Unmute</span>
                     </button>
                 </div>
-            <?php endif; ?>
+            {% endif %}
         </aside>
     </div>
-    <?php endif; ?>
+    {% endif %}
 </div>
+{% endblock %}

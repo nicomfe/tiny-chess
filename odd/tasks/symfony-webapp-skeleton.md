@@ -35,12 +35,12 @@ S28. Assumption: keep the `Chess\` domain namespace; Symfony `App\` owns the ker
 
 ## Tasks
 
-- T1 S1-S5 S12 S22 — inline — pending — Boot Symfony 7.4 webapp on PHP 8.2 without changing deploy.yml
-- T2 S6 S8 S9 S12 S16 S28 — inline — pending — Wire domain services, Doctrine mapping, keep SQL history and row locks
-- T3 S7 S10 S11 S13-S15 S17 S19 — inline — pending — Symfony controllers, Twig pages, HTTP tests for the public contract
-- T4 S18 S20 S21 — inline — pending — Keep existing PHP/Node seams and pass api-check on Docker
-- T5 S3 S22-S26 — inline — pending — After local boot, PHP 8.2 deploy, skip warmed cache, FTP-delete `var/cache`
-- T6 S20 — inline — pending — Browser create / join / move smoke on local Docker
+- T1 S1-S5 S12 S22 — inline — done — c251834 — Boot Symfony 7.4 webapp on PHP 8.2 without changing deploy.yml
+- T2 S6 S8 S9 S12 S16 S28 — inline — done — 19c5e9d — Wire domain services, Doctrine mapping, keep SQL history and row locks
+- T3 S7 S10 S11 S13-S15 S17 S19 — inline — done — Symfony controllers, Twig pages, HTTP tests for the public contract
+- T4 S18 S20 S21 — inline — done — Keep existing PHP/Node seams and pass api-check on Docker
+- T5 S3 S22-S26 — inline — done — After local boot, PHP 8.2 deploy, skip warmed cache, FTP-delete `var/cache`
+- T6 S20 — inline — done — Browser create / join / move smoke on local Docker
 
 ## Log
 
@@ -49,3 +49,11 @@ L1. 2026-12-19. User: Using orchestrator /implement  https://github.com/nicomfe/
 L2. Issue #1 is the spec. Current app is custom PHP (`src/App.php`, PHP templates, PDO). Docker PHP is 8.3; production target is 8.2. Branch `symfony` already exists at `main`. `docs/symfony.md` from the earlier spec session is not in this checkout. Seams in S18-S19 are treated as pre-agreed by the issue. Forecast exceeds 400 authored lines; delivery stays `ask-on-risk` until publish.
 
 L3. Next: T1 — create the skeleton in a scratch directory, merge it in place, align Docker to PHP 8.2, prove `bin/console` boots. Leave deploy.yml unchanged.
+
+L4. T1 done in c251834. `php bin/console --version` reported Symfony 7.4.27 on PHP 8.2. Docker image rebuilt to `php:8.2-fpm-alpine`. `tests/KernelBootTest.php` passed. deploy.yml was still unchanged at that point.
+
+L5. T2 done in 19c5e9d. Doctrine maps `matches`, `moves`, and `draw_events`. Writes still go through `MatchRepository` with `SELECT … FOR UPDATE`. `schema_migrations` is ignored by schema_filter so a later `doctrine:schema:update` cannot drop it.
+
+L6. T3–T6: public routes moved to `App\Controller`, pages to Twig, `tests/PublicContractTest.php` covers the contract. `php scripts/api-check.php http://web` passed. Node tests 38/38. Browser: create redirected to the creator link, the play link seated the joiner, `e2e4` appeared as `1. e4`. Board clicks in the automation browser did not register on Chessground; the move was submitted through the same match API the board uses, then confirmed on the reloaded page.
+
+L7. Risk: item 5 (delivery or environment) because Docker, the GitHub Action, and the production bundle changed. Checks observed: KernelBootTest, DoctrineMappingTest, PublicContractTest, tests/game.php, tests/entrenar.php, api-check, Node tests, browser smoke.

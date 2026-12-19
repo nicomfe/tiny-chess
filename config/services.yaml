@@ -25,6 +25,7 @@ services:
             - '../src/Security/'
             - '../src/View/'
             - '../src/Persistence/'
+            - '../src/MatchLinkFactoryFactory.php'
             - '../src/App.php'
             - '../src/Clock.php'
             - '../src/Config.php'
@@ -39,7 +40,11 @@ services:
             - '../src/Entity/'
             - '../src/Repository/'
             - '../src/Persistence/'
+            - '../src/EventSubscriber/'
             - '../src/MatchLinkFactoryFactory.php'
+            - '../src/Http/RequestInput.php'
+            - '../src/Http/Json.php'
+            - '../src/Http/JoinerCookies.php'
             - '../src/helpers.php'
 
     Chess\Config:

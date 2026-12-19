@@ -3,9 +3,9 @@
 | Path               | What lives there                                                 |
 | ------------------ | ---------------------------------------------------------------- |
 | `public/`          | Document root: front controller plus static assets               |
-| `src/`             | Application code, autoloaded as `Chess\` (PSR-4)                 |
+| `src/`             | Application code: Symfony `App\` plus the `Chess\` domain        |
 | `src/Game/`        | Match domain: ids, time control, creation, seating, moves        |
-| `templates/`       | Plain PHP views                                                  |
+| `templates/`       | Twig views                                                       |
 | `db/migrations/`   | Numbered SQL migrations, applied by `scripts/migrate.php`        |
 | `docker/`          | Local nginx and php-fpm images                                   |
 
