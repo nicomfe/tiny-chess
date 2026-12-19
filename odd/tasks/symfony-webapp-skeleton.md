@@ -57,3 +57,5 @@ L5. T2 done in 19c5e9d. Doctrine maps `matches`, `moves`, and `draw_events`. Wri
 L6. T3–T6: public routes moved to `App\Controller`, pages to Twig, `tests/PublicContractTest.php` covers the contract. `php scripts/api-check.php http://web` passed. Node tests 38/38. Browser: create redirected to the creator link, the play link seated the joiner, `e2e4` appeared as `1. e4`. Board clicks in the automation browser did not register on Chessground; the move was submitted through the same match API the board uses, then confirmed on the reloaded page.
 
 L7. Risk: item 5 (delivery or environment) because Docker, the GitHub Action, and the production bundle changed. Checks observed: KernelBootTest, DoctrineMappingTest, PublicContractTest, tests/game.php, tests/entrenar.php, api-check, Node tests, browser smoke.
+
+L8. Review fixes: `.env.dev` no longer overrides `APP_SECRET`; Doctrine builds the connection from `DB_*`; unhandled API errors still return `server_error`; HTTP tests now cover draw and resign.

@@ -45,6 +45,19 @@ final class HttpErrorSubscriber implements EventSubscriberInterface
 
         if ($throwable instanceof HttpExceptionInterface) {
             $event->setResponse($this->error($request, $throwable->getStatusCode(), 'server_error'));
+
+            return;
+        }
+
+        if (RequestInput::wantsJson($request) || !$event->getKernel()->isDebug()) {
+            error_log(sprintf(
+                'Unhandled %s: %s in %s:%d',
+                $throwable::class,
+                $throwable->getMessage(),
+                $throwable->getFile(),
+                $throwable->getLine(),
+            ));
+            $event->setResponse($this->error($request, 500, 'server_error'));
         }
     }
 

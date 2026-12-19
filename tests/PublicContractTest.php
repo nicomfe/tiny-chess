@@ -73,11 +73,32 @@ final class PublicContractTest extends WebTestCase
 
         $client->request(
             'POST',
+            '/api/matches/' . $matchId . '/draw?' . $creatorToken,
+            server: ['CONTENT_TYPE' => 'application/json'],
+            content: json_encode(['action' => 'offer'], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseIsSuccessful();
+
+        $client->request(
+            'POST',
+            '/api/matches/' . $matchId . '/draw',
+            server: ['CONTENT_TYPE' => 'application/json'],
+            content: json_encode(['action' => 'decline'], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseIsSuccessful();
+
+        $client->request(
+            'POST',
             '/api/matches/' . $matchId . '/moves?' . $creatorToken,
             server: ['CONTENT_TYPE' => 'application/json'],
             content: json_encode(['uci' => 'e2e4'], JSON_THROW_ON_ERROR),
         );
         self::assertResponseIsSuccessful();
+
+        $client->request('POST', '/api/matches/' . $matchId . '/resign?' . $creatorToken);
+        self::assertResponseIsSuccessful();
+        $resigned = json_decode($client->getResponse()->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('finished', $resigned['status'] ?? null);
     }
 
     public function testPracticeBoardRoutes(): void
