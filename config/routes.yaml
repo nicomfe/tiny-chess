@@ -9,3 +9,8 @@
 
 controllers:
     resource: routing.controllers
+
+when@test:
+    test_fixtures:
+        resource: ../tests/Fixture/
+        type: attribute

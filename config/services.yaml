@@ -23,10 +23,8 @@ services:
             - '../src/Game/'
             - '../src/Http/'
             - '../src/Security/'
-            - '../src/View/'
             - '../src/Persistence/'
             - '../src/MatchLinkFactoryFactory.php'
-            - '../src/App.php'
             - '../src/Clock.php'
             - '../src/Config.php'
             - '../src/Database.php'
@@ -66,7 +64,3 @@ services:
         factory: ['App\MatchLinkFactoryFactory', 'fromBaseUrl']
         arguments:
             $baseUrl: '%env(default::APP_BASE_URL)%'
-
-    Chess\View\View:
-        arguments:
-            $directory: '%kernel.project_dir%/templates'

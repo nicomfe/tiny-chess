@@ -7,6 +7,7 @@
 | `src/Game/`        | Match domain: ids, time control, creation, seating, moves        |
 | `templates/`       | Twig views                                                       |
 | `db/migrations/`   | Numbered SQL migrations, applied by `scripts/migrate.php`        |
+| `migrations/`      | Unused Doctrine migrations directory from the webapp pack. Schema history stays in `db/migrations/`. |
 | `docker/`          | Local nginx and php-fpm images                                   |
 
 Pretty URLs are handled by nginx in development (`try_files $uri /index.php`). The equivalent

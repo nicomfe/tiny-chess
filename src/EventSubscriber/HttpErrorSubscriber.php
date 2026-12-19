@@ -6,6 +6,7 @@ namespace App\EventSubscriber;
 
 use App\Http\Json;
 use App\Http\RequestInput;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -17,8 +18,10 @@ use Twig\Environment;
 
 final class HttpErrorSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private readonly Environment $twig)
-    {
+    public function __construct(
+        private readonly Environment $twig,
+        #[Autowire('%kernel.debug%')] private readonly bool $debug,
+    ) {
     }
 
     public static function getSubscribedEvents(): array
@@ -49,7 +52,7 @@ final class HttpErrorSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (RequestInput::wantsJson($request) || !$event->getKernel()->isDebug()) {
+        if (RequestInput::wantsJson($request) || !$this->debug) {
             error_log(sprintf(
                 'Unhandled %s: %s in %s:%d',
                 $throwable::class,
