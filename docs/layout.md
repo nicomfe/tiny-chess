@@ -3,10 +3,11 @@
 | Path               | What lives there                                                 |
 | ------------------ | ---------------------------------------------------------------- |
 | `public/`          | Document root: front controller plus static assets               |
-| `src/`             | Application code, autoloaded as `Chess\` (PSR-4)                 |
+| `src/`             | Application code: Symfony `App\` plus the `Chess\` domain        |
 | `src/Game/`        | Match domain: ids, time control, creation, seating, moves        |
-| `templates/`       | Plain PHP views                                                  |
+| `templates/`       | Twig views                                                       |
 | `db/migrations/`   | Numbered SQL migrations, applied by `scripts/migrate.php`        |
+| `migrations/`      | Unused Doctrine migrations directory from the webapp pack. Schema history stays in `db/migrations/`. |
 | `docker/`          | Local nginx and php-fpm images                                   |
 
 Pretty URLs are handled by nginx in development (`try_files $uri /index.php`). The equivalent

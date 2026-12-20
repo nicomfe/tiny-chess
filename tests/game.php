@@ -2,17 +2,21 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/vendor/autoload.php';
-
 use Chess\Game\Color;
 use Chess\Game\GameMatch;
 use Chess\Game\MatchStatus;
 use Chess\Game\Position;
 use Chess\Game\Role;
 use Chess\Game\TimeControl;
-use Chess\View\View;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
-$view = new View(dirname(__DIR__) . '/templates');
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$twig = new Environment(new FilesystemLoader(dirname(__DIR__) . '/templates'), [
+    'strict_variables' => true,
+]);
+
 $playUrl = 'https://example.test/game/123';
 $match = new GameMatch(
     '123', MatchStatus::Waiting, Position::STARTING_FEN, TimeControl::FiveMinutes,
@@ -27,7 +31,8 @@ function check(bool $ok, string $label): void
     echo "ok — $label\n";
 }
 
-$waiting = $view->render('game', [
+$waiting = $twig->render('game.html.twig', [
+    'title' => 'Chess challenge',
     'bodyClass' => 'game-page',
     'match' => $match,
     'role' => Role::Creator,
@@ -49,7 +54,8 @@ check(
     'The waiting panel shows only the friend status above a button to copy the public link',
 );
 
-$ready = $view->render('game', [
+$ready = $twig->render('game.html.twig', [
+    'title' => 'Chess challenge',
     'bodyClass' => 'game-page',
     'match' => $match->withJoiner('joiner-hash'),
     'role' => Role::Creator,

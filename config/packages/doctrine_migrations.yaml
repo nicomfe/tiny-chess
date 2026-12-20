@@ -1,0 +1,5 @@
+doctrine_migrations:
+    migrations_paths:
+        # Unused: schema history stays in db/migrations and is applied by scripts/migrate.php.
+        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    enable_profiler: false

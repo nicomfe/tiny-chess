@@ -14,6 +14,7 @@ services:
     volumes:
       - .:/var/www/html
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       DB_HOST: db
       DB_PORT: "3306"
       DB_NAME: ${DB_NAME:-chess}
@@ -21,6 +22,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-chess}
       APP_SECRET: ${APP_SECRET:-}
       APP_BASE_URL: ${APP_BASE_URL:-}
+      DATABASE_URL: mysql://${DB_USER:-chess}:${DB_PASSWORD:-chess}@db:3306/${DB_NAME:-chess}?serverVersion=8.0.32&charset=utf8mb4
     depends_on:
       db:
         condition: service_healthy

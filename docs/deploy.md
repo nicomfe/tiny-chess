@@ -13,7 +13,7 @@ docker compose exec php composer install
 docker compose exec php php scripts/migrate.php
 ```
 
-The app is then on <http://localhost:8080>.
+The app is then on <http://localhost:8080>. Local Docker runs PHP 8.2.
 
 The board library is vendored into `public/assets/vendor/` and committed, so neither Docker nor
 npm is needed to serve it. Refresh it after bumping Chessground:
@@ -50,9 +50,10 @@ chmod +x scripts/build-prod.sh   # once
 
 This writes a fresh tree under `dist/`:
 
-- Application code, templates, migrations, and `public/` (including vendored Chessground assets).
+- Symfony application code: `bin/`, `config/`, `src/`, `templates/`, `public/` (including vendored Chessground assets), plus migrations.
 - `vendor/` from `composer install --no-dev --optimize-autoloader`.
-- `.env` copied from your local `.env.production` (secrets stay out of git).
+- `.env` copied from your local `.env.production` (secrets stay out of git). Include `DATABASE_URL` built from the `DB_*` values.
+- Empty `var/cache` and `var/log`. Do not upload a cache warmed on another machine.
 
 If Composer is only available inside Docker locally:
 
@@ -74,7 +75,7 @@ Optional: after bumping the `chessground` npm dependency, run `npm install && np
 
    Root”, Plesk “Hosting settings”, or your provider’s equivalent). Pretty URLs rely on
     `public/.htaccess` and `mod_rewrite`.
-3. PHP must be **8.2 or newer** with PDO MySQL enabled (typical on managed PHP hosting).
+3. PHP must be **8.2** with PDO MySQL enabled (typical on managed PHP hosting).
 
 Do **not** upload `.env.production`, `.git/`, `docker/`, or `node_modules/`. The build script already
 omits those.

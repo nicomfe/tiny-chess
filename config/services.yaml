@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Game/'
+            - '../src/Http/'
+            - '../src/Security/'
+            - '../src/Persistence/'
+            - '../src/MatchLinkFactoryFactory.php'
+            - '../src/Clock.php'
+            - '../src/Config.php'
+            - '../src/Database.php'
+            - '../src/helpers.php'
+
+    Chess\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Controller/'
+            - '../src/Entity/'
+            - '../src/Repository/'
+            - '../src/Persistence/'
+            - '../src/EventSubscriber/'
+            - '../src/MatchLinkFactoryFactory.php'
+            - '../src/Http/RequestInput.php'
+            - '../src/Http/Json.php'
+            - '../src/Http/JoinerCookies.php'
+            - '../src/helpers.php'
+
+    Chess\Config:
+        factory: ['Chess\Config', 'load']
+        arguments:
+            $projectRoot: '%kernel.project_dir%'
+
+    PDO:
+        class: PDO
+        factory: ['App\Persistence\DoctrinePdo', 'fromConnection']
+        arguments:
+            $connection: '@doctrine.dbal.default_connection'
+
+    Chess\Security\Tokens:
+        arguments:
+            $secret: '%env(APP_SECRET)%'
+
+    Chess\Game\MatchLinkFactory:
+        factory: ['App\MatchLinkFactoryFactory', 'fromBaseUrl']
+        arguments:
+            $baseUrl: '%env(default::APP_BASE_URL)%'

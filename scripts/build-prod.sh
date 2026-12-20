@@ -23,14 +23,20 @@ echo "Building production bundle in dist/ ..."
 rm -rf "${DIST}"
 mkdir -p "${DIST}"
 
-cp "${ROOT}/composer.json" "${ROOT}/composer.lock" "${DIST}/"
-cp -R "${ROOT}/public" "${ROOT}/src" "${ROOT}/templates" "${ROOT}/db" "${ROOT}/scripts" "${DIST}/"
+cp "${ROOT}/composer.json" "${ROOT}/composer.lock" "${ROOT}/symfony.lock" "${DIST}/"
+cp "${ROOT}/importmap.php" "${DIST}/"
+cp -R "${ROOT}/bin" "${ROOT}/config" "${ROOT}/public" "${ROOT}/src" "${ROOT}/templates" \
+  "${ROOT}/translations" "${ROOT}/assets" "${ROOT}/db" "${ROOT}/scripts" "${DIST}/"
 cp "${ENV_PRODUCTION}" "${DIST}/.env"
 
 (
   cd "${DIST}"
   composer install --no-dev --optimize-autoloader --no-interaction
 )
+
+# Composer cache:clear warms paths from this machine. HostPapa must rebuild.
+rm -rf "${DIST}/var/cache"
+mkdir -p "${DIST}/var/cache" "${DIST}/var/log" "${DIST}/var/share"
 
 echo ""
 echo "Done. Upload the contents of dist/ to your server (not the dist folder itself)."

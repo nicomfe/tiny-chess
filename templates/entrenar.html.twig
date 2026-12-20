@@ -1,0 +1,32 @@
+{% extends 'layout.html.twig' %}
+{% import 'board-header.html.twig' as icons %}
+
+{% block body %}
+{% set state = board|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT')) %}
+<div class="train" data-train data-orientation="white">
+    {% include 'board-header.html.twig' with { minutes: null } %}
+    <div class="game__shell">
+        <section class="play" aria-label="Chessboard">
+            <div class="board" data-board></div>
+        </section>
+        <aside class="game__panel" aria-label="Game actions">
+            <header>
+                <h1>Actions</h1>
+                <span>No timer</span>
+            </header>
+            <p class="move-error" data-move-error role="alert" hidden></p>
+            <p class="result" role="status" data-result hidden></p>
+            <div class="actions">
+                <button type="button" data-reset>{{ icons.icon('reset') }} Reset</button>
+                <button type="button" data-flip>{{ icons.icon('flip') }} Flip</button>
+                <button type="button" data-mute aria-pressed="false">
+                    {{ icons.icon('sound') }}{{ icons.icon('muted') }}
+                    <span>Mute</span>
+                    <span>Unmute</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+    <script type="application/json" data-train-state>{{ state|raw }}</script>
+</div>
+{% endblock %}

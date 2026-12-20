@@ -1,6 +1,7 @@
-FROM php:8.3-fpm-alpine
+FROM php:8.2-fpm-alpine
 
-RUN docker-php-ext-install pdo_mysql
+RUN apk add --no-cache icu-dev \
+    && docker-php-ext-install pdo_mysql intl
 
 COPY php.ini /usr/local/etc/php/conf.d/app.ini
 COPY www.conf /usr/local/etc/php-fpm.d/zz-app.conf

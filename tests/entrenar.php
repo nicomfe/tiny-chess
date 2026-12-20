@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use App\Kernel;
 use Chess\Game\Color;
 use Chess\Game\GameResultReason;
 use Chess\Game\Position;
 use Chess\Game\TrainingBoard;
-use Chess\Http\Request;
-use Chess\Http\TrainController;
-use Chess\View\View;
+use Symfony\Component\Dotenv\Dotenv;
+use Symfony\Component\HttpFoundation\Request;
 
 $failed = 0;
 
@@ -112,12 +112,14 @@ check(
 );
 
 $root = dirname(__DIR__);
-$view = new View($root . '/templates');
-$controller = new TrainController($view);
-$page = $controller->show(new Request('GET', '/entrenar', [], [], [], 'http', 'localhost'));
-$html = $page->body;
+(new Dotenv())->bootEnv($root . '/.env');
+$kernel = new Kernel($_SERVER['APP_ENV'] ?? 'dev', (bool) ($_SERVER['APP_DEBUG'] ?? true));
+$kernel->boot();
 
-check($page->status === 200, 'GET /entrenar responds 200');
+$page = $kernel->handle(Request::create('/entrenar', 'GET'));
+$html = $page->getContent() ?: '';
+
+check($page->getStatusCode() === 200, 'GET /entrenar responds 200');
 check(str_contains($html, 'Entrenar'), 'training HTML contains Entrenar');
 check(str_contains($html, 'No timer') && str_contains($html, 'aria-current="page">Solo'), 'Solo is the active untimed board');
 check(str_contains($html, 'Reset') && str_contains($html, 'Flip') && str_contains($html, 'Mute'), 'Solo offers Reset, Flip and Mute');
@@ -128,34 +130,28 @@ check(!classListHasGame($html), 'training root does not use the game class');
 check(!preg_match('/\d+:\d{2}/', $html), 'training HTML has no clock times');
 check(!str_contains($html, 'Time control') && !str_contains($html, 'per player'), 'training HTML has no time-control copy');
 
-$illegalResponse = $controller->move(new Request(
-    'POST',
+$illegalResponse = $kernel->handle(Request::create(
     '/api/entrenar/moves',
-    [],
-    ['fen' => Position::STARTING_FEN, 'uci' => 'e2e5'],
-    [],
-    'http',
-    'localhost',
+    'POST',
+    server: ['CONTENT_TYPE' => 'application/json'],
+    content: json_encode(['fen' => Position::STARTING_FEN, 'uci' => 'e2e5'], JSON_THROW_ON_ERROR),
 ));
-$illegalBody = json_decode($illegalResponse->body, true);
-check($illegalResponse->status === 422, 'POST illegal move is 422');
+$illegalBody = json_decode($illegalResponse->getContent() ?: '', true);
+check($illegalResponse->getStatusCode() === 422, 'POST illegal move is 422');
 check(
     is_array($illegalBody) && ($illegalBody['fen'] ?? null) === Position::STARTING_FEN,
     'POST illegal move reports the unchanged FEN',
 );
 check(is_array($illegalBody) && !payloadHasClockOrTime($illegalBody), '422 payload has no clock or time fields');
 
-$legalResponse = $controller->move(new Request(
-    'POST',
+$legalResponse = $kernel->handle(Request::create(
     '/api/entrenar/moves',
-    [],
-    ['fen' => Position::STARTING_FEN, 'uci' => 'e2e4'],
-    [],
-    'http',
-    'localhost',
+    'POST',
+    server: ['CONTENT_TYPE' => 'application/json'],
+    content: json_encode(['fen' => Position::STARTING_FEN, 'uci' => 'e2e4'], JSON_THROW_ON_ERROR),
 ));
-$legalBody = json_decode($legalResponse->body, true);
-check($legalResponse->status === 200, 'POST e2e4 is 200');
+$legalBody = json_decode($legalResponse->getContent() ?: '', true);
+check($legalResponse->getStatusCode() === 200, 'POST e2e4 is 200');
 check(
     is_array($legalBody)
         && ($legalBody['sideToMove'] ?? null) === 'black'
@@ -164,10 +160,7 @@ check(
     'POST e2e4 returns black to move without clocks',
 );
 
-$create = $view->render('create', [
-    'title' => 'New chess challenge',
-    'bodyClass' => 'create-home-page',
-]);
+$create = $kernel->handle(Request::create('/', 'GET'))->getContent() ?: '';
 check(
     str_contains($create, 'With a friend') && str_contains($create, 'Solo'),
     'home offers friend and solo modes',

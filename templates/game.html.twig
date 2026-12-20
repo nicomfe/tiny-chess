@@ -1,0 +1,139 @@
+{% extends 'layout.html.twig' %}
+{% import 'board-header.html.twig' as icons %}
+
+{% macro clock(color, match, ownColor) %}
+    {% set label = '' %}
+    {% if ownColor is not null %}
+        {% set label = color.value == ownColor.value ? 'You' : 'Friend' %}
+    {% endif %}
+    {% set remaining = color.value == 'white' ? match.whiteRemainingMs : match.blackRemainingMs %}
+    {% set seconds = remaining is null ? match.timeControl.value : (remaining / 1000)|round(0, 'ceil') %}
+    <div class="game__clock" data-clock="{{ color.value }}">
+        <span>{{ label }}</span>
+        <span data-clock-time>{{ '%02d:%02d'|format(seconds // 60, seconds % 60) }}</span>
+    </div>
+{% endmacro %}
+
+{% block body %}
+{% set isWaiting = match.status.value == 'waiting' %}
+{% set isAbandoned = match.status.value == 'abandoned' %}
+{% set isFinished = match.status.value == 'finished' %}
+{% set minutes = match.timeControl.minutes %}
+{% set ownColor = match.colorFor(role) %}
+{% set orientation = ownColor ?? constant('Chess\\Game\\Color::White') %}
+<div class="game"
+     data-match-id="{{ match.id }}"
+     data-status="{{ match.status.value }}"
+     data-role="{{ role.value }}"
+     data-fen="{{ match.fen }}"
+     data-orientation="{{ orientation.value }}"
+     data-color="{{ ownColor ? ownColor.value : '' }}">
+    {% include 'board-header.html.twig' with { minutes: minutes } %}
+    {% if isAbandoned %}
+        <h1>Challenge expired</h1>
+        <p>Nobody joined in time. Start a new game or ask for a new link.</p>
+    {% else %}
+    <div class="game__shell">
+        {{ _self.clock(orientation.opposite, match, ownColor) }}
+        <section class="play" aria-label="Chessboard">
+            <div class="board" data-board></div>
+            <div class="ceremony" data-ceremony hidden>
+                <div class="ceremony__splash" data-ceremony-start>
+                    <div class="splash__you">
+                        <span class="disc" data-ceremony-disc="you"></span>
+                        <strong data-ceremony-label="you"></strong>
+                    </div>
+                    <div class="splash__vs">
+                        <span class="splash__flash" aria-hidden="true"></span>
+                        vs
+                    </div>
+                    <div class="splash__friend">
+                        <span class="disc" data-ceremony-disc="friend"></span>
+                        <strong data-ceremony-label="friend"></strong>
+                    </div>
+                    <p class="splash__luck">Good luck</p>
+                </div>
+                <div class="ceremony__finale" data-ceremony-end>
+                    <div class="result-card" data-ceremony-card>
+                        <p class="result-card__title" data-ceremony-title></p>
+                        <p class="result-card__reason" data-ceremony-reason></p>
+                    </div>
+                </div>
+                <div class="confetti" data-ceremony-confetti aria-hidden="true"></div>
+            </div>
+            {% if ownColor is not null and match.allowsMoves %}
+                <div class="resign-confirm" data-resign-confirm hidden>
+                    <button type="button" class="resign-confirm__backdrop" data-resign-confirm-dismiss
+                            aria-label="Cancel resignation"></button>
+                    <div class="resign-confirm__panel" role="dialog" aria-modal="true" aria-labelledby="resign-confirm-title">
+                        <h2 id="resign-confirm-title" class="resign-confirm__title">Resign this game?</h2>
+                        <p class="resign-confirm__lead">Your opponent will win. This cannot be undone.</p>
+                        <div class="resign-confirm__actions">
+                            <button type="button" class="resign-confirm__yes actions__resign" data-resign-yes>Yes, resign</button>
+                            <button type="button" class="resign-confirm__cancel" data-resign-no>No, keep playing</button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+        {{ _self.clock(orientation, match, ownColor) }}
+        <aside class="game__panel{{ isWaiting ? ' panel-notice' : '' }}" aria-label="Game actions">
+            {% if isWaiting %}
+                <h1>Waiting for friend</h1>
+            {% else %}
+                <header>
+                    <h1>TinyChess</h1>
+                    <span>{{ isFinished ? 'Game over' : 'In progress' }}</span>
+                </header>
+            {% endif %}
+            {% if ownColor is not null and not isFinished %}
+                <div class="invite">
+                    <button type="button" data-copy>
+                        {{ icons.icon('link') }}
+                        <span data-copy-label aria-live="polite">Copy link</span>
+                        {% if not isWaiting %}
+                            <span class="invite__url">{{ playUrl|replace({'https://': '', 'http://': ''}) }}</span>
+                        {% endif %}
+                    </button>
+                    <input readonly hidden value="{{ playUrl }}" aria-label="Link to share with your friend">
+                </div>
+            {% endif %}
+            {% if isFinished %}
+                <p class="result" role="status" data-result>{{ match.resultHeadline }}</p>
+            {% elseif not isWaiting %}
+                <p data-turn role="status" hidden></p>
+            {% endif %}
+            {% if role.value == 'spectator' and not isWaiting %}
+                <p>You are watching this challenge. Both seats are taken.</p>
+            {% endif %}
+            {% if not isWaiting %}
+                <p class="move-error" data-move-error role="alert" hidden></p>
+                <ol class="moves" data-move-list></ol>
+            {% endif %}
+            {% if ownColor is not null and match.allowsMoves %}
+                <div class="actions" data-actions>
+                    <div class="panel-notice panel-cover" data-draw-pending hidden role="status">
+                        <p>Draw offered to your friend.</p>
+                        <p class="panel-notice__hint">Waiting reply</p>
+                    </div>
+                    <div class="panel-notice panel-cover" data-draw-incoming hidden role="region" aria-label="Draw offer">
+                        <p>Draw offered</p>
+                        <div class="draw-offer__choices">
+                            <button type="button" data-accept-draw>{{ icons.icon('check') }} Accept</button>
+                            <button type="button" data-decline-draw>{{ icons.icon('x') }} Decline</button>
+                        </div>
+                    </div>
+                    <button type="button" data-offer-draw>{{ icons.icon('draw') }} Propose draw</button>
+                    <button type="button" class="actions__resign" data-resign>{{ icons.icon('flag') }} Resign</button>
+                    <button type="button" data-mute aria-pressed="false">
+                        {{ icons.icon('sound') }}{{ icons.icon('muted') }}
+                        <span>Mute</span>
+                        <span>Unmute</span>
+                    </button>
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
