@@ -129,8 +129,13 @@ jobs:
           trap cleanup_vendor_drop EXIT
 
           REMOTE_HASH=""
-          if lftp_cmd "get .vendor-sha256 -o ${RUNNER_TEMP}/remote-vendor.sha256"; then
+          rm -f "${RUNNER_TEMP}/remote-vendor.sha256"
+          # First deploy has no hash file yet. A 550 here is expected.
+          lftp_cmd "set cmd:fail-exit no; get .vendor-sha256 -o ${RUNNER_TEMP}/remote-vendor.sha256" || true
+          if [ -f "${RUNNER_TEMP}/remote-vendor.sha256" ]; then
             REMOTE_HASH="$(tr -d '[:space:]' < "${RUNNER_TEMP}/remote-vendor.sha256")"
+          else
+            echo "No remote vendor hash yet; uploading archive."
           fi
 
           if [ "${REMOTE_HASH}" = "${VENDOR_HASH}" ] && lftp_cmd "cls -1 vendor/autoload.php" | grep 'vendor/autoload.php' >/dev/null; then
@@ -145,13 +150,30 @@ jobs:
             -e "s/__HASH__/${VENDOR_HASH}/g" \
             scripts/extract-vendor.php > "${RUNNER_TEMP}/extract-vendor.php"
 
+          echo "Uploading vendor archive."
           lftp_cmd "put ${VENDOR_ARCHIVE} -o vendor-deploy.zip"
           lftp_cmd "put ${RUNNER_TEMP}/extract-vendor.php -o extract-vendor.php"
           lftp_cmd "put ${RUNNER_TEMP}/extract-vendor.php -o public/extract-vendor.php"
 
+          APP_HOST="${APP_BASE_URL#https://}"
+          APP_HOST="${APP_HOST#http://}"
+          APP_HOST="${APP_HOST%%/*}"
+
           extract_ok=0
           for path in extract-vendor.php public/extract-vendor.php; do
-            if curl -fsS --max-time 300 "${APP_BASE_URL}/${path}?token=${TOKEN}" | grep -x "OK ${VENDOR_HASH}" >/dev/null; then
+            echo "Requesting extract via /${path}"
+            rm -f "${RUNNER_TEMP}/extract-response.txt"
+            HTTP_CODE="$(curl -4 -sS --connect-timeout 20 --max-time 300 \
+              --resolve "${APP_HOST}:443:${FTP_HOST}" \
+              -o "${RUNNER_TEMP}/extract-response.txt" \
+              -w '%{http_code}' \
+              "${APP_BASE_URL}/${path}?token=${TOKEN}" || true)"
+            if [ -f "${RUNNER_TEMP}/extract-response.txt" ]; then
+              echo "Extract HTTP ${HTTP_CODE}: $(tr '\n' ' ' < "${RUNNER_TEMP}/extract-response.txt")"
+            else
+              echo "Extract HTTP ${HTTP_CODE}: (no response body)"
+            fi
+            if [ "${HTTP_CODE}" = "200" ] && grep -x "OK ${VENDOR_HASH}" "${RUNNER_TEMP}/extract-response.txt" >/dev/null; then
               extract_ok=1
               break
             fi
