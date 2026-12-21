@@ -71,7 +71,16 @@ jobs:
       - name: Build
         run: ./scripts/build-prod.sh
 
-      - name: Deploy to server by FTP
+      - name: Package vendor archive
+        id: vendor
+        run: |
+          ARCHIVE="${RUNNER_TEMP}/vendor-deploy.zip"
+          HASH_FILE="${RUNNER_TEMP}/vendor.sha256"
+          ./scripts/package-vendor-archive.sh ./dist "${ARCHIVE}" "${HASH_FILE}"
+          echo "archive=${ARCHIVE}" >> "${GITHUB_OUTPUT}"
+          echo "hash=$(tr -d '[:space:]' < "${HASH_FILE}")" >> "${GITHUB_OUTPUT}"
+
+      - name: Deploy app files by FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ vars.FTP_HOST }}
@@ -85,6 +94,75 @@ jobs:
             **/.git*/**
             **/var/cache/**
             **/var/cache
+            vendor/**
+            **/.vendor-sha256
+
+      - name: Deploy vendor archive if needed
+        env:
+          FTP_HOST: ${{ vars.FTP_HOST }}
+          FTP_USERNAME: ${{ vars.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          VENDOR_HASH: ${{ steps.vendor.outputs.hash }}
+          VENDOR_ARCHIVE: ${{ steps.vendor.outputs.archive }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+
+          lftp_cmd() {
+            lftp -c "
+              set ssl:verify-certificate no;
+              open -u ${FTP_USERNAME},${FTP_PASSWORD} ${FTP_HOST};
+              $1
+              bye
+            "
+          }
+
+          cleanup_vendor_drop() {
+            lftp_cmd "
+              rm -f vendor-deploy.zip;
+              rm -f extract-vendor.php;
+              rm -f public/extract-vendor.php;
+            " || true
+          }
+          trap cleanup_vendor_drop EXIT
+
+          REMOTE_HASH=""
+          if lftp_cmd "get .vendor-sha256 -o ${RUNNER_TEMP}/remote-vendor.sha256"; then
+            REMOTE_HASH="$(tr -d '[:space:]' < "${RUNNER_TEMP}/remote-vendor.sha256")"
+          fi
+
+          if [ "${REMOTE_HASH}" = "${VENDOR_HASH}" ] && lftp_cmd "cls -1 vendor/autoload.php" | grep 'vendor/autoload.php' >/dev/null; then
+            echo "Vendor hash unchanged; skipping archive upload."
+            exit 0
+          fi
+
+          TOKEN="$(openssl rand -hex 24)"
+          sed \
+            -e "s/__TOKEN__/${TOKEN}/g" \
+            -e "s/__ZIP_NAME__/vendor-deploy.zip/g" \
+            -e "s/__HASH__/${VENDOR_HASH}/g" \
+            scripts/extract-vendor.php > "${RUNNER_TEMP}/extract-vendor.php"
+
+          lftp_cmd "put ${VENDOR_ARCHIVE} -o vendor-deploy.zip"
+          lftp_cmd "put ${RUNNER_TEMP}/extract-vendor.php -o extract-vendor.php"
+          lftp_cmd "put ${RUNNER_TEMP}/extract-vendor.php -o public/extract-vendor.php"
+
+          extract_ok=0
+          for path in extract-vendor.php public/extract-vendor.php; do
+            if curl -fsS --max-time 300 "${APP_BASE_URL}/${path}?token=${TOKEN}" | grep -x "OK ${VENDOR_HASH}" >/dev/null; then
+              extract_ok=1
+              break
+            fi
+          done
+
+          if [ "${extract_ok}" -ne 1 ]; then
+            echo "Vendor archive extraction failed." >&2
+            exit 1
+          fi
+
+          echo "Vendor archive extracted."
 
       - name: Clear Symfony cache on HostPapa
         env:

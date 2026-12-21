@@ -80,6 +80,10 @@ Optional: after bumping the `chessground` npm dependency, run `npm install && np
 Do **not** upload `.env.production`, `.git/`, `docker/`, or `node_modules/`. The build script already
 omits those.
 
+GitHub Actions deploys the same tree, with one difference: `vendor/` is zipped and uploaded as a
+single archive, then extracted on the host. Later deploys skip that archive when `composer.lock`
+has not changed.
+
 ### Database migrations
 
 After the first upload (and after any deploy that adds new files under `db/migrations/`), apply

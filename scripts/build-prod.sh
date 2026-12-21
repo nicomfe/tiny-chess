@@ -27,6 +27,9 @@ cp "${ROOT}/composer.json" "${ROOT}/composer.lock" "${ROOT}/symfony.lock" "${DIS
 cp "${ROOT}/importmap.php" "${DIST}/"
 cp -R "${ROOT}/bin" "${ROOT}/config" "${ROOT}/public" "${ROOT}/src" "${ROOT}/templates" \
   "${ROOT}/translations" "${ROOT}/assets" "${ROOT}/db" "${ROOT}/scripts" "${DIST}/"
+rm -f "${DIST}/scripts/extract-vendor.php" \
+  "${DIST}/scripts/package-vendor-archive.sh" \
+  "${DIST}/scripts/test-vendor-archive.sh"
 cp "${ENV_PRODUCTION}" "${DIST}/.env"
 
 (
